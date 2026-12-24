@@ -103,6 +103,51 @@ SEED_DEPENDENCE = (
     "is the same across seeds. Seeds share source states and are not replications."
 )
 ALPHA_CURVE_NOTE = "Outer-set diagnostic, not used for selection."
+SATURATION_MARGIN_PERCENT = 1
+ACCURACY_SELECTION_NOTE = (
+    "selection_criterion accuracy: the game penalty maximises inner accuracy pooled over "
+    "inner validation rows; ties go to the highest inner correct-label log probability. "
+    "For game selection this replaces the 0.01 nat rule: a grid-edge selection has "
+    "edge_saturated true when the neighbouring penalty's inner accuracy differs by less "
+    "than 0.01. inner_criterion_by_alpha and inner_best_second_gap still describe log "
+    "probability. Reconstruction selection is unchanged."
+)
+MATCHED_ASSIGNMENTS = ("a", "b")
+MATCHED_FIT_NOTE = (
+    "*_matched_a and *_matched_b keep one sender order per base context (noun pair by "
+    "template); b takes the other order for every base context. They have half as many "
+    "fit rows per order as a one-order fit of the same size. No base context is seen in "
+    "both orders by the fit. In seen_pairs_matched the inner validation often scores a "
+    "noun pair and order absent from the inner fit. This can push the selection toward "
+    "stronger penalties than in one-order fits. Compare regimes at the selected penalty "
+    "and at equal penalty. Each assignment is fixed and independent of the seed. Seeds do "
+    "not replicate it, and fits that select the same penalty give the same map. In "
+    "held_out_pairs_matched half of the scored rows have a context and order absent from "
+    "the fit. Compare with held_out_pairs on in-fit contexts only. Its "
+    "by_donor_fit_status splits the out-of-sample swaps into offset_3 (donor pair outside "
+    "the fit, any context) and context_not_in_fit (the other folds)."
+)
+MATCHED_COUNTS_NOTE = (
+    "In full mode, for seeds 0, 1 and 2, the seen_pairs_matched inner validation scores a "
+    "noun pair and order absent from the inner fit in 4, 8 and 4 of 12 validation "
+    "contexts, in both assignments."
+)
+HALF_FIT_NOTE = (
+    "seen_pairs_fit_*_half_* fit 6 contexts of one order. Their inner folds are the "
+    "seen_pairs folds restricted to those contexts, so their sizes depend on the seed (3, "
+    "2 and 1 contexts for seeds 0 and 2; 2, 2 and 2 for seed 1) and an empty fold is "
+    "dropped. 2, 4 and 2 of 6 validation contexts have a noun pair absent from the inner "
+    "fit for seeds 0, 1 and 2."
+)
+PLAN_BY_SEED_NOTE = (
+    "The forward plan depends on the seed. planned_forwards.total sums the seeds, and "
+    "per_seed_by_seed holds each seed's plan. The other planned_forwards entries, "
+    "per_seed included, are those of the first seed."
+)
+HALF_FIT_SMOKE_NOTE = (
+    "Smoke mode leaves one seen_pairs fit context per order, so the seen_pairs_fit_*_half "
+    "regimes are not run."
+)
 
 
 @dataclass(frozen=True)
@@ -125,6 +170,9 @@ class Config:
     context_holdout: tuple[str, ...] = ()
     mean_only_control: bool = False
     test_alpha_curve: bool = False
+    selection_criterion: str = "logp"
+    matched_fit_size: bool = False
+    regimes: tuple[str, ...] | None = None
 
     @property
     def base_contexts(self):
@@ -184,6 +232,18 @@ class Config:
             re.fullmatch("[a-fA-F0-9]{40}", r) for r in (self.sender_rev, self.receiver_rev)
         ):
             raise ValueError("Expected pinned 40-hex sender and receiver revisions")
+        if self.selection_criterion not in ("logp", "accuracy"):
+            raise ValueError("Expected selection_criterion logp or accuracy")
+        if self.matched_fit_size and self.noun_orders != "both":
+            raise ValueError("Matched fit size requires noun_orders both")
+        if self.regimes is not None:
+            enabled = dict.fromkeys(key[0] for key in splits(self, 0))
+            if (
+                not self.regimes
+                or not set(self.regimes) <= set(enabled)
+                or len(set(self.regimes)) != len(self.regimes)
+            ):
+                raise ValueError(f"Expected distinct regimes from {', '.join(enabled)}")
 
 
 def profiles(n_contexts, *, base_contexts=None):
@@ -232,6 +292,31 @@ def queries(items, seed):
             others.insert((pair + p.group + 2 * obj + seed) % 4, colour)
             rows.append(twoobj.Query(p, obj, tuple(others), int(rng.integers(2))))
     return rows
+
+
+def matched_contexts(config, assignment):
+    """One context per base context: its forward or its reversed sender order.
+
+    Assignment a is forward when base % 4 + base // 8 is even; b is the complement. Over
+    16 base contexts each noun pair and template is split 2/2; over the 12 seen-pairs
+    training contexts 2/1 or 1/2.
+    """
+    base_contexts = config.base_contexts
+    flip = MATCHED_ASSIGNMENTS.index(assignment)
+    return tuple(
+        base + base_contexts * ((base % 4 + base // 8 + flip) % 2)
+        for base in range(base_contexts)
+    )
+
+
+def restrict_contexts(split, kept):
+    """Keep only some fit contexts; an inner fold left empty is dropped."""
+    parts = (tuple(c for c in part if c in kept) for part in split.inner_validation_templates)
+    return replace(
+        split,
+        train_templates=tuple(c for c in split.train_templates if c in kept),
+        inner_validation_templates=tuple(part for part in parts if part),
+    )
 
 
 def splits(config, seed):
@@ -309,14 +394,41 @@ def splits(config, seed):
                     if part != test
                 ),
             )
+    if config.matched_fit_size:
+        for tag in MATCHED_ASSIGNMENTS:
+            fitted = matched_contexts(config, tag)
+            for f in range(1, 6):
+                result[f"held_out_pairs_matched_{tag}", f] = replace(
+                    result["held_out_pairs", f], train_templates=fitted
+                )
+            seen = result["seen_pairs", 0]
+            result[f"seen_pairs_matched_{tag}", 0] = restrict_contexts(seen, fitted)
+            # A single fit context (smoke) leaves no inner cross-validation.
+            if config.smoke:
+                continue
+            for order in config.fit_orders:
+                half = tuple(
+                    c for c in fitted if (c >= config.base_contexts) == (order == "reversed")
+                )
+                result[f"seen_pairs_fit_{order}_half_{tag}", 0] = restrict_contexts(seen, half)
     return result
+
+
+def measured_splits(config, seed):
+    return {
+        key: split
+        for key, split in splits(config, seed).items()
+        if config.regimes is None or key[0] in config.regimes
+    }
 
 
 def fit_order(config, regime):
     if regime is None:
         return None
     if "_fit_" in regime:
-        return regime.rsplit("_fit_", 1)[1]
+        return regime.rsplit("_fit_", 1)[1].split("_")[0]
+    if "_matched_" in regime:
+        return "both_matched"
     return "both" if config.noun_orders == "both" else "forward"
 
 
@@ -334,6 +446,8 @@ def axes(config, key, split):
     # ridge.inner_partitions requires disjoint names AND templates; the outer
     # test product is never an argument to inner CV.
     inner = replace(split, test_names=(), test_templates=())
+    if sum(map(bool, inner.inner_validation_templates or inner.inner_validation_names)) < 2:
+        raise RuntimeError(f"Fewer than two non-empty inner folds in {regime} fold {fold}")
     if regime.startswith("held_out_pairs"):
         if (
             inner.inner_validation_templates
@@ -395,7 +509,8 @@ def donor_maps(config, seed):
     return maps
 
 
-def planned_forwards(config):
+def seed_plan(config, seed):
+    """Forward counts of one seed, whose inner folds can change the batch counts."""
     b = config.batch_size
     n = config.contexts
     # Sender prefix capture, four receiver text variants (full also captures
@@ -406,7 +521,7 @@ def planned_forwards(config):
     ) * ceil(60 * n / b)
     per_fold = {}
     outer_batches = 0
-    for key, split in splits(config, 0).items():
+    for key, split in measured_splits(config, seed).items():
         inner = sum(ceil(2 * len(v) * len(c) / b) for _, _, v, c in axes(config, key, split))
         outer = ceil(2 * len(split.test_names) * len(split.test_templates) / b)
         per_fold[key] = len(config.game_alphas) * inner + len(CONDITIONS) * outer
@@ -423,7 +538,7 @@ def planned_forwards(config):
         if config.test_alpha_curve
         else 0
     )
-    seen_fold = per_fold["seen_pairs", 0]
+    seen_fold = per_fold.get(("seen_pairs", 0), 0)
     matrix = cells * per_cell - seen_fold + mean_only + alpha_curve
     per_seed = controls + self_control + seen_fold + matrix
     return dict(
@@ -431,14 +546,31 @@ def planned_forwards(config):
         receiver_to_receiver=self_control,
         per_cell=per_cell,
         seen_fold=seen_fold,
-        held_out_fold=per_fold["held_out_pairs", 1],
+        held_out_fold=per_fold.get(("held_out_pairs", 1), 0),
         matrix=matrix,
         mean_only=mean_only,
         test_alpha_curve=alpha_curve,
         cells=cells,
         per_seed=per_seed,
-        total=len(config.seeds) * per_seed,
     )
+
+
+def planned_forwards(config):
+    """Plan of every seed, checked before any forward.
+
+    The entries are those of the first seed; per_seed_by_seed is added only when the
+    seeds' plans differ.
+    """
+    plans = {seed: seed_plan(config, seed) for seed in config.seeds}
+    first = plans[config.seeds[0]]
+    result = dict(first, total=sum(plan["per_seed"] for plan in plans.values()))
+    if any(plan != first for plan in plans.values()):
+        result["per_seed_by_seed"] = {str(seed): plan for seed, plan in plans.items()}
+    return result
+
+
+def plan_for_seed(plan, seed):
+    return plan.get("per_seed_by_seed", {}).get(str(seed), plan)
 
 
 def token_ids(backend):
@@ -697,7 +829,29 @@ def write_rows(output, metadata, condition, logits, rows, donor_ids=None, items=
             record.update(
                 donor_profile_id=donor.id, donor_pair=donor.colours, donor_offset=(b - a) % 6
             )
+        regime = metadata.get("regime", "")
+        if regime.startswith("held_out_pairs_matched_"):
+            record["context_in_fit"] = p.group in matched_contexts(config, regime[-1])
         output.write(json.dumps(record, allow_nan=False) + "\n")
+
+
+def context_in_fit_strata(
+    config, regime, logits, rows, baseline, *, mapping=None, items=None, swapped=False
+):
+    """Scored rows whose context and order are in the fit, and the others."""
+    fitted = set(matched_contexts(config, regime[-1]))
+    strata = {}
+    for name, wanted in (("in_fit", True), ("other_order_only", False)):
+        idx = [i for i, row in enumerate(rows) if (row.profile.group in fitted) is wanted]
+        subset = [rows[i] for i in idx]
+        stats = summary(logits[idx], subset, baseline[idx], config=config)
+        if mapping is not None:
+            donor_follow(
+                stats, logits[idx], subset, mapping, items, swapped=swapped, config=config
+            )
+        stats["contexts"] = sorted({row.profile.group for row in subset})
+        strata[name] = stats
+    return strata
 
 
 def block_preflight(checks):
@@ -873,6 +1027,9 @@ def select_game_lambda(
     """T3 adapter of ridge.select_game_lambda with a two-position inner game."""
     logp = np.zeros(len(game_alphas))
     error = np.zeros_like(logp)
+    by_accuracy = config is not None and config.selection_criterion == "accuracy"
+    correct = np.zeros(len(game_alphas), dtype=np.int64)
+    order_correct = defaultdict(lambda: np.zeros_like(correct))
     count = 0
     by_order = (
         config is not None
@@ -903,11 +1060,13 @@ def select_game_lambda(
         for i, pieces in enumerate(zip(*paths, strict=True)):
             vector = torch.cat(pieces, dim=1)
             logits = score(receiver, validation, layer, vector)
-            row_logp = ridge.row_metrics(logits, validation.rows)[2]
+            _, row_hit, row_logp = ridge.row_metrics(logits, validation.rows)
             logp[i] += float(row_logp.sum())
+            correct[i] += int(row_hit.sum())
             error[i] += float((truth - vector).square().sum()) / denominator
             for order, idx in groups.items():
                 order_logp[order][i] += float(row_logp[idx].sum())
+                order_correct[order][i] += int(row_hit[idx].sum())
                 if order_denominators[order] > 0:
                     profile_idx = profile_groups[order]
                     order_error[order][i] += (
@@ -938,6 +1097,25 @@ def select_game_lambda(
         game=selection(logp / count, True),
         reconstruction=selection(np.sqrt(error / len(inner_games)), False),
     )
+    if by_accuracy:
+        tied = np.flatnonzero(correct == correct.max())
+        i = int(tied[logp[tied].argmax()])
+        edge = i in (0, len(correct) - 1)
+        saturated = False
+        if edge and len(correct) > 1:
+            # Integer form of |accuracy difference| < 0.01.
+            gap = abs(int(correct[i] - correct[1 if i == 0 else i - 1]))
+            saturated = 100 * gap < SATURATION_MARGIN_PERCENT * count
+        result["game"].update(
+            alpha=game_alphas[i],
+            grid_edge=edge,
+            edge_saturated=saturated,
+            selection_criterion="accuracy",
+            inner_accuracy_by_alpha=dict(
+                zip(map(str, game_alphas), (correct / count).tolist(), strict=True)
+            ),
+            n_tied_at_max_accuracy=len(tied),
+        )
     if by_order:
         result["game"]["inner_criterion_by_alpha_by_sender_order"] = {
             order: dict(
@@ -945,6 +1123,13 @@ def select_game_lambda(
             )
             for order, values in order_logp.items()
         }
+        if by_accuracy:
+            result["game"]["inner_accuracy_by_alpha_by_sender_order"] = {
+                order: dict(
+                    zip(map(str, game_alphas), (values / order_count[order]).tolist(), strict=True)
+                )
+                for order, values in order_correct.items()
+            }
         result["reconstruction"]["inner_criterion_by_alpha_by_sender_order"] = {
             order: dict(
                 zip(
@@ -972,7 +1157,10 @@ def fit_predict(parts, train, alpha):
 
 def prepare_games(config, receiver, rows, seed, tokens, regimes=None):
     games = {}
-    for key, split in splits(config, seed).items():
+    # An explicit regimes argument overrides config.regimes: the receiver control
+    # needs the seen_pairs split even when that regime is not measured.
+    selected = splits(config, seed) if regimes is not None else measured_splits(config, seed)
+    for key, split in selected.items():
         if regimes is not None and key[0] not in regimes:
             continue
         partitions = axes(config, key, split)
@@ -1013,15 +1201,16 @@ def measure_mean_only(receiver, targets, baseline, games, seed, output, config):
                 outer.rows,
                 config=config,
             )
-        results[rl] = {
-            regime: summary(
-                torch.cat(pool),
-                rows[regime],
-                baseline[[2 * q.profile.id + q.object_index for q in rows[regime]]],
-                config=config,
-            )
-            for regime, pool in pools.items()
-        }
+        results[rl] = {}
+        for regime, pool in pools.items():
+            logits = torch.cat(pool)
+            base = baseline[[2 * q.profile.id + q.object_index for q in rows[regime]]]
+            stats = summary(logits, rows[regime], base, config=config)
+            if regime.startswith("held_out_pairs_matched_"):
+                stats["by_context_in_fit"] = context_in_fit_strata(
+                    config, regime, logits, rows[regime], base
+                )
+            results[rl][regime] = stats
     return results
 
 
@@ -1048,8 +1237,9 @@ def measure_cell(
         fitted_order = fit_order(config, regime)
         held_out_pairs = regime.startswith("held_out_pairs")
         single_order_fit = regime.startswith("held_out_pairs_fit_")
+        matched_pairs = regime.startswith("held_out_pairs_matched_")
         context_holdout = regime in ("held_out_templates", "held_out_noun_pairs")
-        seen_context_holdout = regime.startswith("seen_pairs_fit_") or (
+        seen_context_holdout = regime.startswith(("seen_pairs_fit_", "seen_pairs_matched_")) or (
             regime == "seen_pairs"
             and (
                 config.noun_orders == "both"
@@ -1111,6 +1301,11 @@ def measure_cell(
                         single_order_fit and sender_order(row.profile, config) != fitted_order
                     )
                     status = "out_of_sample" if outside_fit else "in_sample"
+                    if matched_pairs:
+                        if f == 3:
+                            status = "offset_3"
+                        elif row.profile.group not in matched_contexts(config, regime[-1]):
+                            status = "context_not_in_fit"
                     swap_strata[status].append(i)
             all_rows.extend(outer.rows)
         pool = {k: torch.cat(v) for k, v in pool.items()}
@@ -1139,6 +1334,8 @@ def measure_cell(
                         stats["donor_fit_status"] = (
                             "in_sample" if order == fitted_order else "out_of_sample_other_order"
                         )
+                elif matched_pairs:
+                    conditions[condition]["donor_fit_status"] = "mixed_by_context"
                 elif held_out_pairs:
                     conditions[condition]["donor_fit_status"] = "in_sample"
         if swap_strata:
@@ -1158,8 +1355,22 @@ def measure_cell(
                     config=config,
                 )
                 report_swaps["n_pairs"] = len({r.profile.colours for r in rows})
+                if matched_pairs:
+                    report_swaps["contexts"] = sorted({r.profile.group for r in rows})
                 strata[status] = report_swaps
             conditions["swapped"]["by_donor_fit_status"] = strata
+        if matched_pairs:
+            for condition, stats in conditions.items():
+                stats["by_context_in_fit"] = context_in_fit_strata(
+                    config,
+                    regime,
+                    pool[condition],
+                    all_rows,
+                    pool["no_message"],
+                    mapping=donors.get(condition),
+                    items=items,
+                    swapped=condition == "swapped",
+                )
         comparisons = {
             "intact_minus_" + k: paired_summary(pool["intact"], pool[k], all_rows)
             for k in ("deranged", "no_message")
@@ -1185,6 +1396,16 @@ def measure_cell(
                 logits = torch.cat(chunks)
                 stats = summary(logits, all_rows, pool["no_message"], config=config)
                 donor_follow(stats, logits, all_rows, donors["intact"], items, config=config)
+                if matched_pairs:
+                    stats["by_context_in_fit"] = context_in_fit_strata(
+                        config,
+                        regime,
+                        logits,
+                        all_rows,
+                        pool["no_message"],
+                        mapping=donors["intact"],
+                        items=items,
+                    )
                 summaries[str(alpha)] = stats
             results[regime].update(intact_by_alpha=summaries, intact_by_alpha_note=ALPHA_CURVE_NOTE)
     return dict(**metadata, regimes=results)
@@ -1234,12 +1455,19 @@ def run_compose_bridge(config, receiver, sender):
     config.validate()
     require_new_outputs(config)
     plan = planned_forwards(config)
-    curve_per_cell = plan["test_alpha_curve"] // (
-        len(config.sender_layers) * len(config.target_layers)
-    )
+    recorded = asdict(config)
+    # Options left at their default, and the keys they add, stay out of the output.
+    new_options = False
+    for name in ("selection_criterion", "matched_fit_size", "regimes"):
+        if recorded[name] == getattr(Config, name):
+            del recorded[name]
+        else:
+            new_options = True
+    measured = dict.fromkeys(key[0] for key in measured_splits(config, 0))
     result = dict(
         complete=False,
-        config=asdict(config),
+        **(dict(measured_regimes=list(measured)) if new_options else {}),
+        config=recorded,
         game_alpha_grid=config.game_alphas,
         noun_orders=config.noun_orders,
         seed_dependence=SEED_DEPENDENCE,
@@ -1269,7 +1497,32 @@ def run_compose_bridge(config, receiver, sender):
         ),
         per_seed=[],
     )
+    if config.selection_criterion == "accuracy":
+        result["reading_notes"].append(ACCURACY_SELECTION_NOTE)
     items = profiles(config.contexts, base_contexts=config.base_contexts)
+    if "per_seed_by_seed" in plan:
+        result["reading_notes"].append(PLAN_BY_SEED_NOTE)
+    if config.matched_fit_size:
+        result["reading_notes"].append(MATCHED_FIT_NOTE)
+        if not config.smoke:
+            result["reading_notes"].append(MATCHED_COUNTS_NOTE)
+        if config.fit_orders:
+            note = HALF_FIT_SMOKE_NOTE if config.smoke else HALF_FIT_NOTE
+            result["reading_notes"].append(note)
+        # Profile ids below config.contexts are the contexts of the first colour pair.
+        result["matched_fit_assignment"] = {
+            tag: [
+                dict(
+                    base_context=base,
+                    nouns=items[base].nouns,
+                    template=items[base].template,
+                    order=sender_order(items[context], config),
+                    context=context,
+                )
+                for base, context in enumerate(matched_contexts(config, tag))
+            ]
+            for tag in MATCHED_ASSIGNMENTS
+        }
     tokens = token_ids(sender), token_ids(receiver)
     count = 0
 
@@ -1297,18 +1550,25 @@ def run_compose_bridge(config, receiver, sender):
                 seed=seed,
                 complete=False,
                 cells=[],
-                planned_forwards=plan["per_seed"],
+                planned_forwards=plan_for_seed(plan, seed)["per_seed"],
                 batched_forwards_by_phase={},
                 splits=[
-                    dict(regime=k, fold=f, **asdict(s))
+                    dict(
+                        regime=k,
+                        fold=f,
+                        **asdict(s),
+                        **(dict(measured=k in measured) if new_options else {}),
+                    )
                     for (k, f), s in splits(config, seed).items()
                 ],
             )
+            if "seen_pairs" not in measured:
+                report["seen_pairs_two_slot_at_least_0_80"] = None
             result["per_seed"].append(report)
             start = count
             try:
                 states[seed] = preflight(config, receiver, sender, rows, tokens, output, report)
-                verify(count - start, plan["preflight"])
+                verify(count - start, plan_for_seed(plan, seed)["preflight"])
             except Exception as exc:
                 report["abort_reason"] = str(exc)
                 raise
@@ -1319,8 +1579,14 @@ def run_compose_bridge(config, receiver, sender):
         # Gate all seeds on the receiver fit, then record cross-model transfer for
         # all seeds before spending forwards on the held-out matrix.
         for phase in ("receiver", "seen", "matrix"):
+            if phase == "seen" and "seen_pairs" not in measured:
+                continue
             for report in result["per_seed"]:
                 seed = report["seed"]
+                expected_forwards = plan_for_seed(plan, seed)
+                curve_per_cell = expected_forwards["test_alpha_curve"] // (
+                    len(config.sender_layers) * len(config.target_layers)
+                )
                 bank, targets, baseline = states[seed]
                 start, previous = count, report["batched_forwards"]
                 try:
@@ -1334,7 +1600,7 @@ def run_compose_bridge(config, receiver, sender):
                             receiver, targets[0], train, outer, baseline, output, seed, config
                         )
                         report["controls"]["receiver_to_receiver"] = control
-                        verify(count - start, plan["receiver_to_receiver"])
+                        verify(count - start, expected_forwards["receiver_to_receiver"])
                         if any(q["accuracy"] < SELF_MIN for q in control["per_query"]):
                             raise RuntimeError("Blocking receiver_to_receiver known-good failed")
                         continue
@@ -1343,7 +1609,7 @@ def run_compose_bridge(config, receiver, sender):
                         mean_controls = measure_mean_only(
                             receiver, targets, baseline, games, seed, output, config
                         )
-                        verify(count - start, plan["mean_only"])
+                        verify(count - start, expected_forwards["mean_only"])
                     donors = donor_maps(config, seed)
                     cells = product(config.sources, config.sender_layers, config.target_layers)
                     for source, sl, rl in cells:
@@ -1370,11 +1636,13 @@ def run_compose_bridge(config, receiver, sender):
                             config,
                         )
                         if phase == "matrix":
-                            expected = plan["per_cell"] - (plan["seen_fold"] if first else 0)
+                            expected = expected_forwards["per_cell"] - (
+                                expected_forwards["seen_fold"] if first else 0
+                            )
                             if source == END:
                                 expected += curve_per_cell
                             verify(count - cell_start, expected)
-                        if first and phase == "matrix":
+                        if first and phase == "matrix" and "seen_pairs" in measured:
                             report["cells"][0]["regimes"].update(cell["regimes"])
                             cell = report["cells"][0]
                         else:
@@ -1387,13 +1655,13 @@ def run_compose_bridge(config, receiver, sender):
                             report["seen_pairs_two_slot_at_least_0_80"] = [
                                 q["accuracy"] >= SEEN_MIN for q in intact["per_query"]
                             ]
-                            verify(count - start, plan["seen_fold"])
+                            verify(count - start, expected_forwards["seen_fold"])
                         output.flush()
                         report["batched_forwards"] = previous + count - start
                         checkpoint(config, report)
                     if phase == "matrix":
-                        verify(count - start, plan["matrix"])
-                        verify(previous + count - start, plan["per_seed"])
+                        verify(count - start, expected_forwards["matrix"])
+                        verify(previous + count - start, expected_forwards["per_seed"])
                         report["complete"] = True
                         del states[seed]
                 except Exception as exc:
@@ -1435,10 +1703,13 @@ def parse_args(argv=None):
     )
     parser.add_argument("--mean-only-control", action="store_true")
     parser.add_argument("--test-alpha-curve", action="store_true")
+    parser.add_argument("--selection-criterion", choices=("logp", "accuracy"), default="logp")
+    parser.add_argument("--matched-fit-size", action="store_true")
+    parser.add_argument("--regimes", nargs="+")
     args = vars(parser.parse_args(argv))
     args["seeds"] = tuple(args["seeds"] or ((0,) if args["smoke"] else range(5)))
     args["game_alphas"] = tuple(sorted(args["game_alphas"]))
-    for name in ("receiver_blocks", "sender_blocks", "fit_orders", "context_holdout"):
+    for name in ("receiver_blocks", "sender_blocks", "fit_orders", "context_holdout", "regimes"):
         if args[name] is not None:
             args[name] = tuple(args[name])
     config = Config(**args)
@@ -1449,6 +1720,7 @@ def parse_args(argv=None):
 def main(argv=None):
     config = parse_args(argv)
     require_new_outputs(config)
+    planned_forwards(config)
     receiver = twoobj.TwoObjBackend(config.receiver, config.receiver_rev, config.device)
     sender = twoobj.TwoObjBackend(config.sender, config.sender_rev, config.device)
     run_compose_bridge(config, receiver, sender)

@@ -1105,3 +1105,732 @@ def test_edge_saturation(monkeypatch, predictions, index, edge_saturated):
         assert selection["alpha"] == alphas[index]
         assert selection["grid_edge"] == (index in (0, len(alphas) - 1))
         assert selection["edge_saturated"] == edge_saturated
+
+
+def cli_args(cfg):
+    return [
+        arg
+        for name in ("sender", "sender_rev", "receiver", "receiver_rev", "out", "rows_out")
+        for arg in ("--" + name.replace("_", "-"), getattr(cfg, name))
+    ]
+
+
+def run_counted(cfg):
+    receiver, sender = backend(False), backend(True)
+    result = cb.run_compose_bridge(cfg, receiver, sender)
+    assert result["complete"]
+    assert (
+        result["batched_forwards"]
+        == receiver.model.calls + sender.model.calls
+        == result["planned_forwards"]["total"]
+    )
+    return result
+
+
+def test_full3_plan_unchanged(tmp_path):
+    cfg = launch_config(tmp_path)
+    assert cfg.batch_size == 88 and not cfg.smoke
+    assert cfg.game_alphas == (1e-5, 1e-4, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0)
+    plan = cb.planned_forwards(cfg)
+    assert (plan["total"], plan["per_seed"]) == (112764, 37588)
+
+
+DEFAULT_REGIMES = {
+    "seen_pairs",
+    "held_out_pairs",
+    "seen_pairs_fit_forward",
+    "seen_pairs_fit_reversed",
+    "held_out_pairs_fit_forward",
+    "held_out_pairs_fit_reversed",
+    "held_out_templates",
+    "held_out_noun_pairs",
+}
+
+
+def test_output_keys_without_new_options(tmp_path):
+    cfg = replace(launch_config(tmp_path, "--smoke"), seeds=(0,), device="cpu")
+    result = run_counted(replace(cfg, game_alphas=(0.001, 0.1)))
+    assert set(result) == set(
+        "complete config game_alpha_grid noun_orders seed_dependence planned_forwards "
+        "site_definitions reading_notes outcome_guide code_sha256 colours ordered_pair_index "
+        "sender_blocks seen_pairs_two_slot_sender_block receiver_blocks control_thresholds "
+        "per_seed batched_forwards".split()
+    )
+    assert set(result["config"]) == set(
+        "receiver receiver_rev sender sender_rev out rows_out seeds batch_size device smoke "
+        "game_alphas noun_orders receiver_blocks sender_blocks fit_orders context_holdout "
+        "mean_only_control test_alpha_curve".split()
+    )
+    assert len(result["reading_notes"]) == len(cb.READING_NOTES)
+    assert set(result["planned_forwards"]) == set(
+        "preflight receiver_to_receiver per_cell seen_fold held_out_fold matrix mean_only "
+        "test_alpha_curve cells per_seed total".split()
+    )
+    seed = result["per_seed"][0]
+    assert set(seed) == set(
+        "seed complete cells planned_forwards batched_forwards_by_phase splits site_audit "
+        "controls batched_forwards seen_pairs_two_slot_at_least_0_80".split()
+    )
+    for cell in seed["cells"]:
+        assert all("measured" not in split for split in seed["splits"])
+        assert set(cell) == {"seed", "source", "sender_block", "receiver_block", "regimes"}
+        assert set(cell["regimes"]) == DEFAULT_REGIMES
+        for name, regime in cell["regimes"].items():
+            expected = {"fit_order", "conditions", "selections", "paired"}
+            if cell["source"] == cb.END:
+                expected |= {"intact_by_alpha", "intact_by_alpha_note"}
+            assert set(regime) == expected
+            for selection in regime["selections"]:
+                assert set(selection) == {"fold", "penalties", "game", "reconstruction"}
+                keys = {
+                    "alpha",
+                    "grid_edge",
+                    "edge_saturated",
+                    "inner_criterion_by_alpha",
+                    "inner_best_second_gap",
+                }
+                if regime["fit_order"] == "both" and name != "held_out_noun_pairs":
+                    keys.add("inner_criterion_by_alpha_by_sender_order")
+                assert set(selection["game"]) == keys
+                assert set(selection["reconstruction"]) == keys
+
+
+def rigged_selection(monkeypatch, table, cfg):
+    """Run the selector on four rows with chosen label logits for each penalty."""
+    rows = cb.queries(cb.profiles(1)[:2], 0)
+    y = torch.tensor([[0.0], [1.0]])
+    alphas = tuple(float(i + 1) for i in range(len(table)))
+    monkeypatch.setattr(
+        cb, "ridge_path", lambda *args: [torch.tensor([[i]]) for i in range(len(table))]
+    )
+
+    def score(receiver, validation, layer, vector):
+        logits = torch.zeros(len(rows), 4)
+        for i, (row, (own, other)) in enumerate(zip(rows, table[int(vector[0, 0])], strict=True)):
+            logits[i, row.correct_label] = own
+            logits[i, (row.correct_label + 1) % 4] = other
+        return logits
+
+    monkeypatch.setattr(cb, "score", score)
+    inner = [(torch.tensor([0]), cb.Game(torch.tensor([1]), rows, []))]
+    return cb.select_game_lambda(None, [(y, y)], 0, inner, alphas, config=cfg)
+
+
+NARROW_MISS = (0.0, 0.1)  # wrong answer, high log probability
+SURE_HIT = (9.0, 0.0)
+FAIR_HIT = (1.0, 0.0)
+BAD_MISS = (0.0, 50.0)
+
+
+def test_accuracy_selection_differs_from_logp(tmp_path, monkeypatch):
+    table = [[NARROW_MISS] * 4, [SURE_HIT] * 3 + [BAD_MISS]]
+    assert config(tmp_path).selection_criterion == "logp"
+    default = rigged_selection(monkeypatch, table, config(tmp_path))["game"]
+    assert default["alpha"] == 1.0
+    assert "selection_criterion" not in default and "inner_accuracy_by_alpha" not in default
+    cfg = config(tmp_path, selection_criterion="accuracy")
+    result = rigged_selection(monkeypatch, table, cfg)
+    game = result["game"]
+    assert game["alpha"] == 2.0 and game["selection_criterion"] == "accuracy"
+    assert game["inner_accuracy_by_alpha"] == {"1.0": 0.0, "2.0": 0.75}
+    assert game["inner_criterion_by_alpha"] == default["inner_criterion_by_alpha"]
+    assert game["n_tied_at_max_accuracy"] == 1
+    assert game["grid_edge"] is True and game["edge_saturated"] is False
+    assert "selection_criterion" not in result["reconstruction"]
+
+
+def test_accuracy_tie_broken_by_logp(tmp_path, monkeypatch):
+    table = [[FAIR_HIT] * 3 + [BAD_MISS], [NARROW_MISS] * 4, [SURE_HIT] * 3 + [NARROW_MISS]]
+    cfg = config(tmp_path, selection_criterion="accuracy")
+    game = rigged_selection(monkeypatch, table, cfg)["game"]
+    assert game["alpha"] == 3.0
+    assert game["n_tied_at_max_accuracy"] == 2
+
+
+def test_accuracy_edge_saturation(tmp_path, monkeypatch):
+    table = [[FAIR_HIT] * 4, [SURE_HIT] * 4, [NARROW_MISS] * 4]
+    cfg = config(tmp_path, selection_criterion="accuracy")
+    game = rigged_selection(monkeypatch, table[::-1], cfg)["game"]
+    assert game["alpha"] == 2.0 and game["edge_saturated"] is False
+    game = rigged_selection(monkeypatch, table[1::-1], cfg)["game"]
+    assert game["alpha"] == 1.0
+    assert game["grid_edge"] is True and game["edge_saturated"] is True
+
+
+# Contexts kept by each assignment: forward below base_contexts, reversed above.
+MATCHED = {
+    False: {
+        "a": {0, 2, 4, 6, 9, 11, 13, 15, 17, 19, 21, 23, 24, 26, 28, 30},
+        "b": {1, 3, 5, 7, 8, 10, 12, 14, 16, 18, 20, 22, 25, 27, 29, 31},
+    },
+    True: {"a": {0, 2, 5, 7}, "b": {1, 3, 4, 6}},
+}
+MATCHED_REGIMES = tuple(
+    f"{regime}_matched_{tag}" for tag in "ab" for regime in ("held_out_pairs", "seen_pairs")
+)
+HALF_REGIMES = tuple(
+    f"seen_pairs_fit_{order}_half_{tag}" for tag in "ab" for order in ("forward", "reversed")
+)
+
+
+@pytest.mark.parametrize("smoke", [False, True])
+def test_matched_splits(tmp_path, smoke):
+    options = ["--smoke"] if smoke else []
+    cfg = launch_config(tmp_path, *options, "--matched-fit-size")
+    plain = launch_config(tmp_path, *options)
+    base = cfg.base_contexts
+    items = cb.profiles(cfg.contexts, base_contexts=base)
+    a, b = (set(cb.matched_contexts(cfg, tag)) for tag in "ab")
+    assert (a, b) == (MATCHED[smoke]["a"], MATCHED[smoke]["b"])
+    assert b == {(c + base) % (2 * base) for c in a}
+    for seed in range(5):
+        splits, old = cb.splits(cfg, seed), cb.splits(plain, seed)
+        assert list(splits)[: len(old)] == list(old)
+        assert {k: splits[k] for k in old} == old
+        added = {k[0] for k in splits if k not in old}
+        assert added == set(MATCHED_REGIMES) | (set() if smoke else set(HALF_REGIMES))
+        for tag in "ab":
+            kept = MATCHED[smoke][tag]
+            for regime, folds in (("held_out_pairs", range(1, 6)), ("seen_pairs", (0,))):
+                for fold in folds:
+                    split = splits[f"{regime}_matched_{tag}", fold]
+                    reference = old[regime, fold]
+                    one_order = old[f"{regime}_fit_forward", fold]
+                    assert split.train_names == reference.train_names
+                    assert split.test_names == reference.test_names
+                    assert split.test_templates == reference.test_templates
+                    fitted = split.train_templates
+                    assert set(fitted) == set(reference.train_templates) & kept
+                    assert len(fitted) == len(one_order.train_templates)
+                    assert {c % base for c in fitted} == {
+                        c % base for c in reference.train_templates
+                    }
+                    for factor in (lambda p: p.nouns, lambda p: p.template):
+                        counts = Counter((factor(items[c]), c >= base) for c in fitted)
+                        levels = {level for level, _ in counts}
+                        gaps = [abs(counts[x, False] - counts[x, True]) for x in levels]
+                        assert max(gaps) <= (1 if smoke or len(fitted) % 8 else 0)
+                    assert sum(c < base for c in fitted) == len(fitted) // 2
+                    cb.axes(cfg, (f"{regime}_matched_{tag}", fold), split)
+            if smoke:
+                continue
+            for order in ("forward", "reversed"):
+                name = f"seen_pairs_fit_{order}_half_{tag}"
+                split = splits[name, 0]
+                reference = old["seen_pairs", 0]
+                half = {c for c in reference.train_templates if c in kept}
+                half = {c for c in half if (c >= base) == (order == "reversed")}
+                assert set(split.train_templates) == half and len(half) == 6
+                assert split.test_templates == reference.test_templates
+                assert split.test_names == reference.test_names
+                assert cb.fit_order(cfg, name) == order
+                folds = cb.axes(cfg, (name, 0), split)
+                assert len(folds) >= 2
+                for _, tc, _, vc in folds:
+                    assert tc and vc and set(tc).isdisjoint(vc) and set(tc) | set(vc) == half
+        for name in MATCHED_REGIMES:
+            assert cb.fit_order(cfg, name) == "both_matched"
+    without_orders = replace(cfg, fit_orders=())
+    assert not any("_half_" in k[0] for k in cb.splits(without_orders, 0))
+
+
+def test_half_fit_drops_empty_inner_folds(tmp_path):
+    cfg = launch_config(tmp_path, "--matched-fit-size")
+    emptied = 0
+    for seed in range(200):
+        splits = cb.splits(cfg, seed)
+        for name in HALF_REGIMES:
+            parts = splits[name, 0].inner_validation_templates
+            assert all(parts)
+            emptied += len(parts) < 3
+            cb.axes(cfg, (name, 0), splits[name, 0])
+    assert emptied > 0
+
+
+def test_absent_cells_in_matched_inner_folds(tmp_path):
+    cfg = launch_config(tmp_path, "--matched-fit-size")
+    items = cb.profiles(cfg.contexts, base_contexts=16)
+    counts = []
+    for seed in range(3):
+        by_assignment = set()
+        for tag in "ab":
+            split = cb.splits(cfg, seed)[f"seen_pairs_matched_{tag}", 0]
+            absent = total = 0
+            for _, tc, _, vc in cb.axes(cfg, (f"seen_pairs_matched_{tag}", 0), split):
+                fitted = {(items[c].nouns, c >= 16) for c in tc}
+                absent += sum((items[c].nouns, c >= 16) not in fitted for c in vc)
+                total += len(vc)
+            assert total == 12
+            by_assignment.add(absent)
+        assert len(by_assignment) == 1
+        counts.append(by_assignment.pop())
+    assert counts == [4, 8, 4]
+    assert cb.MATCHED_COUNTS_NOTE.startswith("In full mode, for seeds 0, 1 and 2")
+    assert "4, 8 and 4 of 12 validation contexts" in cb.MATCHED_COUNTS_NOTE
+
+
+def test_new_cli_options(tmp_path):
+    cfg = config(tmp_path)
+    args = cli_args(cfg)
+    parsed = cb.parse_args(args)
+    assert parsed.selection_criterion == "logp"
+    assert parsed.matched_fit_size is False and parsed.regimes is None
+    parsed = cb.parse_args(
+        args
+        + ["--noun-orders", "both", "--matched-fit-size", "--selection-criterion", "accuracy"]
+        + ["--regimes", "seen_pairs_matched_a", "seen_pairs"]
+    )
+    assert parsed.selection_criterion == "accuracy" and parsed.matched_fit_size
+    assert parsed.regimes == ("seen_pairs_matched_a", "seen_pairs")
+    with pytest.raises(SystemExit):
+        cb.parse_args(args + ["--selection-criterion", "margin"])
+    with pytest.raises(ValueError, match="selection_criterion"):
+        replace(cfg, selection_criterion="margin").validate()
+    with pytest.raises(ValueError, match="noun_orders both"):
+        cb.parse_args(args + ["--matched-fit-size"])
+    for names in (
+        ["unknown"],
+        ["held_out_templates"],
+        ["seen_pairs_matched_a"],
+        ["seen_pairs", "seen_pairs"],
+    ):
+        with pytest.raises(ValueError, match="regimes"):
+            cb.parse_args(args + ["--regimes", *names])
+
+
+def test_regime_filter_plan(tmp_path):
+    cfg = launch_config(tmp_path)
+    full = cb.planned_forwards(cfg)
+    everything = tuple(dict.fromkeys(k[0] for k in cb.splits(cfg, 0)))
+    assert cb.planned_forwards(replace(cfg, regimes=everything)) == full
+    plans = [cb.planned_forwards(replace(cfg, regimes=(name,))) for name in everything]
+    for key in ("per_cell", "seen_fold", "mean_only", "test_alpha_curve", "matrix"):
+        assert sum(p[key] for p in plans) == full[key]
+    for plan in plans:
+        assert plan["preflight"] == full["preflight"]
+        assert plan["receiver_to_receiver"] == full["receiver_to_receiver"]
+
+
+@pytest.mark.parametrize(
+    "regimes",
+    [("seen_pairs",), ("held_out_templates",), ("held_out_pairs_fit_forward", "seen_pairs")],
+)
+def test_regime_filter_pipeline(tmp_path, regimes):
+    cfg = replace(
+        launch_config(tmp_path, "--smoke"),
+        seeds=(0,),
+        device="cpu",
+        game_alphas=(0.001, 0.1),
+        regimes=regimes,
+    )
+    result = run_counted(cfg)
+    assert result["config"]["regimes"] == regimes
+    seed = result["per_seed"][0]
+    assert seed["complete"] and seed["controls"]["receiver_to_receiver"]
+    assert (seed["seen_pairs_two_slot_at_least_0_80"] is None) == ("seen_pairs" not in regimes)
+    assert list(result)[1] == "measured_regimes"
+    assert set(result["measured_regimes"]) == set(regimes)
+    assert {s["regime"] for s in seed["splits"] if s["measured"]} == set(regimes)
+    assert {s["regime"] for s in seed["splits"]} > set(regimes)
+    assert ("seen" in seed["batched_forwards_by_phase"]) == ("seen_pairs" in regimes)
+    assert len(seed["cells"]) == 8
+    for cell in seed["cells"]:
+        assert set(cell["regimes"]) == set(regimes)
+        assert all("mean_only" in r["conditions"] for r in cell["regimes"].values())
+    with gzip.open(cfg.rows_out, "rt") as fp:
+        measured = {
+            r["regime"]
+            for r in map(json.loads, fp)
+            if "regime" in r and r["condition"] != "receiver_to_receiver"
+        }
+    assert measured == set(regimes)
+
+
+def assert_strata(stats, expected):
+    found = {k: (set(v["contexts"]), v["total"]) for k, v in stats.items()}
+    assert found == expected
+    for stratum in stats.values():
+        assert len(stratum["per_query"]) == 2
+        assert set(stratum["by_sender_order"]) == {"forward", "reversed"}
+
+
+def test_selection_and_matched_pipeline(tmp_path):
+    cfg = replace(
+        launch_config(
+            tmp_path, "--smoke", "--matched-fit-size", "--selection-criterion", "accuracy"
+        ),
+        seeds=(0,),
+        device="cpu",
+        game_alphas=(0.001, 0.1),
+    )
+    result = run_counted(cfg)
+    assert result["config"]["selection_criterion"] == "accuracy"
+    assert result["config"]["matched_fit_size"] is True
+    assert cb.ACCURACY_SELECTION_NOTE in result["reading_notes"]
+    assert cb.MATCHED_FIT_NOTE in result["reading_notes"]
+    assert cb.HALF_FIT_SMOKE_NOTE in result["reading_notes"]
+    assert cb.MATCHED_COUNTS_NOTE not in result["reading_notes"]
+    assert cb.HALF_FIT_NOTE not in result["reading_notes"]
+    base = cfg.base_contexts
+    assignments = result["matched_fit_assignment"]
+    assert set(assignments) == {"a", "b"}
+    for tag, assignment in assignments.items():
+        assert [x["base_context"] for x in assignment] == list(range(base))
+        assert {x["context"] for x in assignment} == MATCHED[True][tag]
+        for entry in assignment:
+            assert entry["context"] == entry["base_context"] + base * (entry["order"] == "reversed")
+    seed = result["per_seed"][0]
+    assert seed["seen_pairs_two_slot_at_least_0_80"] == [True, True]
+    assert all(s["measured"] for s in seed["splits"])
+    everything = set(range(2 * base))
+    for cell in seed["cells"]:
+        assert set(cell["regimes"]) == DEFAULT_REGIMES | set(MATCHED_REGIMES)
+        for name in MATCHED_REGIMES:
+            tag, regime = name[-1], cell["regimes"][name]
+            kept = MATCHED[True][tag]
+            assert regime["fit_order"] == "both_matched"
+            reference = cell["regimes"][name[: -len("_matched_a")]]["conditions"]["intact"]
+            assert regime["conditions"]["intact"]["total"] == reference["total"]
+            conditions = regime["conditions"]
+            if name.startswith("seen_pairs"):
+                assert set(conditions["swapped"]["by_donor_fit_status"]) == {"out_of_sample"}
+                assert conditions["single_change_first"]["donor_fit_status"] == "out_of_sample"
+                assert all("by_context_in_fit" not in c for c in conditions.values())
+                continue
+            assert_strata(
+                conditions["swapped"]["by_donor_fit_status"],
+                dict(
+                    in_sample=(kept, 4 * 6 * 4 * 2),
+                    context_not_in_fit=(everything - kept, 4 * 6 * 4 * 2),
+                    offset_3=(everything, 6 * 8 * 2),
+                ),
+            )
+            assert conditions["single_change_first"]["donor_fit_status"] == "mixed_by_context"
+            assert "mean_only" in conditions
+            blocks = list(conditions.values())
+            if cell["source"] == cb.END:
+                blocks += regime["intact_by_alpha"].values()
+            for stats in blocks:
+                strata = stats["by_context_in_fit"]
+                assert_strata(
+                    strata,
+                    dict(in_fit=(kept, 240), other_order_only=(everything - kept, 240)),
+                )
+                assert stats["correct"] == sum(s["correct"] for s in strata.values())
+            assert conditions["swapped"]["by_context_in_fit"]["in_fit"]["swapped_follow_rate"] >= 0
+        for name in (*MATCHED_REGIMES, "held_out_pairs"):
+            regime = cell["regimes"][name]
+            if cell["source"] == cb.END:
+                assert set(regime["intact_by_alpha"]) == set(map(str, cfg.game_alphas))
+                chosen = {s["game"]["alpha"] for s in regime["selections"]}
+                if len(chosen) == 1:
+                    assert regime["intact_by_alpha"][str(chosen.pop())] == (
+                        regime["conditions"]["intact"]
+                    )
+            else:
+                assert "intact_by_alpha" not in regime
+        for regime in cell["regimes"].values():
+            for selection in regime["selections"]:
+                game = selection["game"]
+                assert game["selection_criterion"] == "accuracy"
+                accuracy = game["inner_accuracy_by_alpha"]
+                assert set(accuracy) == set(map(str, cfg.game_alphas))
+                assert accuracy[str(game["alpha"])] == max(accuracy.values())
+                assert game["n_tied_at_max_accuracy"] == sum(
+                    v == max(accuracy.values()) for v in accuracy.values()
+                )
+                assert ("inner_accuracy_by_alpha_by_sender_order" in game) == (
+                    "inner_criterion_by_alpha_by_sender_order" in game
+                )
+    with gzip.open(cfg.rows_out, "rt") as fp:
+        records = [json.loads(line) for line in fp]
+    flagged = [r for r in records if "context_in_fit" in r]
+    assert {r["regime"] for r in flagged} == {f"held_out_pairs_matched_{t}" for t in "ab"}
+    assert {"intact", "swapped", "mean_only"} <= {r["condition"] for r in flagged}
+    assert len(flagged) == sum(r.get("regime", "").startswith("held_out_pairs_m") for r in records)
+    for row in flagged:
+        assert row["context_in_fit"] is (row["context"] in MATCHED[True][row["regime"][-1]])
+    assert {r["fit_order"] for r in records if r.get("regime") in MATCHED_REGIMES} == {
+        "both_matched"
+    }
+
+
+def test_half_fit_pipeline(tmp_path):
+    cfg = replace(
+        launch_config(
+            tmp_path,
+            "--matched-fit-size",
+            "--regimes",
+            "seen_pairs",
+            "seen_pairs_matched_a",
+            *HALF_REGIMES,
+        ),
+        seeds=(0,),
+        device="cpu",
+        sender_blocks=(11,),
+        game_alphas=(0.001, 0.1),
+    )
+    result = run_counted(cfg)
+    assert cb.HALF_FIT_SMOKE_NOTE not in result["reading_notes"]
+    assert cb.HALF_FIT_NOTE in result["reading_notes"]
+    assert cb.MATCHED_COUNTS_NOTE in result["reading_notes"]
+    assert "per_seed_by_seed" not in result["planned_forwards"]
+    for cell in result["per_seed"][0]["cells"]:
+        regimes = cell["regimes"]
+        for name in HALF_REGIMES:
+            order = name.split("_")[3]
+            assert regimes[name]["fit_order"] == order
+            intact = regimes[name]["conditions"]["intact"]
+            assert intact["total"] == regimes["seen_pairs"]["conditions"]["intact"]["total"]
+            assert set(regimes[name]["conditions"]["swapped"]["by_donor_fit_status"]) == {
+                "out_of_sample"
+            }
+            assert ("intact_by_alpha" in regimes[name]) == (cell["source"] == cb.END)
+            if cell["source"] == "two_slot_positional":
+                other = "reversed" if order == "forward" else "forward"
+                assert intact["by_sender_order"][order]["accuracy"] == 1
+                assert intact["by_sender_order"][other]["accuracy"] == 0
+
+
+def compare_runs(tmp_path, first, second):
+    """Rows and cells shared by two smoke runs must be identical."""
+    results, rows = [], []
+    for i, options in enumerate((first, second)):
+        path = tmp_path / str(i)
+        path.mkdir()
+        cfg = replace(
+            launch_config(path, "--smoke"),
+            seeds=(0,),
+            device="cpu",
+            game_alphas=(0.001, 0.1),
+            **options,
+        )
+        results.append(run_counted(cfg))
+        with gzip.open(cfg.rows_out, "rt") as fp:
+            rows.append([json.loads(line) for line in fp])
+    regimes = [set(r["per_seed"][0]["cells"][0]["regimes"]) for r in results]
+    shared = regimes[0] & regimes[1]
+    kept = [
+        [r for r in run if "regime" not in r or r["regime"] in shared] for run in rows
+    ]
+    assert kept[0] == kept[1]
+    seeds = [r["per_seed"][0] for r in results]
+    assert seeds[0]["controls"] == seeds[1]["controls"]
+    for left, right in zip(seeds[0]["cells"], seeds[1]["cells"], strict=True):
+        for name in shared:
+            assert left["regimes"][name] == right["regimes"][name]
+    return shared
+
+
+def test_matched_option_leaves_existing_regimes_identical(tmp_path):
+    assert compare_runs(tmp_path, {}, dict(matched_fit_size=True)) == DEFAULT_REGIMES
+
+
+@pytest.mark.parametrize(
+    "regimes", [("seen_pairs", "held_out_pairs"), ("held_out_noun_pairs",)]
+)
+def test_regime_filter_leaves_measured_regimes_identical(tmp_path, regimes):
+    assert compare_runs(tmp_path, {}, dict(regimes=regimes)) == set(regimes)
+
+
+def rigged_folds(monkeypatch, cfg, folds, hits):
+    """Inner games with chosen rows; hits[alpha][fold] says which answers are correct."""
+    y = torch.tensor([[0.0], [1.0]])
+    alphas = tuple(float(i + 1) for i in range(len(hits)))
+    monkeypatch.setattr(
+        cb,
+        "ridge_path",
+        lambda x, y, train, valid, alphas: [
+            torch.full((len(valid), 1), i) for i in range(len(hits))
+        ],
+    )
+    # One (dummy) target per scored profile; rows come in query pairs.
+    inner = [
+        (torch.tensor([0]), cb.Game(torch.ones(len(rows) // 2, dtype=torch.long), rows, []))
+        for rows in folds
+    ]
+
+    def score(receiver, validation, layer, vector):
+        fold = next(i for i, (_, game) in enumerate(inner) if game is validation)
+        logits = torch.zeros(len(validation.rows), 4)
+        for i, (row, hit) in enumerate(
+            zip(validation.rows, hits[int(vector[0, 0])][fold], strict=True)
+        ):
+            logits[i, (row.correct_label + int(not hit)) % 4] = 1.0
+        return logits
+
+    monkeypatch.setattr(cb, "score", score)
+    return cb.select_game_lambda(None, [(y, y)], 0, inner, alphas, config=cfg)["game"]
+
+
+def test_accuracy_pools_all_inner_folds(tmp_path, monkeypatch):
+    rows = cb.queries(cb.profiles(1)[:3], 0)
+    cfg = config(tmp_path, selection_criterion="accuracy")
+    hits = [[[True] * 4, [False] * 2], [[False] * 4, [True] * 2]]
+    game = rigged_folds(monkeypatch, cfg, [rows[:4], rows[4:]], hits)
+    assert game["inner_accuracy_by_alpha"] == {"1.0": 4 / 6, "2.0": 2 / 6}
+    assert game["alpha"] == 1.0
+
+
+def test_accuracy_by_sender_order_uses_that_order(tmp_path, monkeypatch):
+    cfg = config(tmp_path, noun_orders="both", selection_criterion="accuracy")
+    items = cb.profiles(cfg.contexts, base_contexts=cfg.base_contexts)
+    rows = cb.queries([items[0], items[cfg.base_contexts]], 0)
+    assert [cb.sender_order(r.profile, cfg) for r in rows] == ["forward"] * 2 + ["reversed"] * 2
+    hits = [[[True, True, False, False]], [[False, False, False, True]]]
+    game = rigged_folds(monkeypatch, cfg, [rows], hits)
+    assert game["inner_accuracy_by_alpha_by_sender_order"] == {
+        "forward": {"1.0": 1.0, "2.0": 0.0},
+        "reversed": {"1.0": 0.0, "2.0": 0.5},
+    }
+
+
+@pytest.mark.parametrize(
+    ("n", "gap", "saturated"), [(240, 2, True), (240, 3, False), (200, 2, False)]
+)
+def test_accuracy_saturation_margin(tmp_path, monkeypatch, n, gap, saturated):
+    rows = cb.queries(cb.profiles(4), 0)[:n]
+    cfg = config(tmp_path, selection_criterion="accuracy")
+    hits = [[[i < 100 for i in range(n)]], [[i < 100 - gap for i in range(n)]]]
+    game = rigged_folds(monkeypatch, cfg, [rows], hits)
+    assert game["alpha"] == 1.0 and game["grid_edge"] is True
+    assert game["edge_saturated"] is saturated
+
+
+def test_complete_tie_takes_the_smallest_penalty(tmp_path, monkeypatch):
+    rows = cb.queries(cb.profiles(1)[:2], 0)
+    cfg = config(tmp_path, selection_criterion="accuracy")
+    hits = [[[False] * 4], [[True, False, True, True]], [[True, False, True, True]]]
+    game = rigged_folds(monkeypatch, cfg, [rows], hits)
+    assert game["alpha"] == 2.0 and game["n_tied_at_max_accuracy"] == 2
+
+
+def half_config(tmp_path, seeds, regime="seen_pairs_fit_reversed_half_a"):
+    return replace(
+        launch_config(tmp_path, "--matched-fit-size", "--regimes", regime),
+        seeds=seeds,
+        device="cpu",
+        sender_blocks=(11,),
+        game_alphas=(0.001, 0.1),
+    )
+
+
+def test_half_fit_numbers_in_note(tmp_path):
+    cfg = launch_config(tmp_path, "--matched-fit-size")
+    items = cb.profiles(cfg.contexts, base_contexts=16)
+    absent = []
+    for seed in range(3):
+        for name in HALF_REGIMES:
+            folds = cb.axes(cfg, (name, 0), cb.splits(cfg, seed)[name, 0])
+            sizes = sorted(len(vc) for *_, vc in folds)
+            assert sizes == ([2, 2, 2] if seed == 1 else [1, 2, 3])
+            count = sum(
+                items[c].nouns not in {items[x].nouns for x in tc}
+                for _, tc, _, vc in folds
+                for c in vc
+            )
+            assert count == (4 if seed == 1 else 2)
+        absent.append(count)
+    assert absent == [2, 4, 2]
+    assert "2, 4 and 2 of 6 validation contexts" in cb.HALF_FIT_NOTE
+
+
+@pytest.mark.parametrize("key", [("seen_pairs", 0), ("held_out_pairs", 1)])
+def test_fewer_than_two_inner_folds_rejected(tmp_path, key):
+    cfg = config(tmp_path)
+    split = cb.splits(cfg, 0)[key]
+    field = (
+        "inner_validation_templates" if key[0] == "seen_pairs" else "inner_validation_names"
+    )
+    merged = (tuple(x for part in getattr(split, field) for x in part),)
+    with pytest.raises(RuntimeError, match="two non-empty inner folds"):
+        cb.axes(cfg, key, replace(split, **{field: merged}))
+
+
+def test_plan_follows_each_seed(tmp_path):
+    cfg = half_config(tmp_path, (0, 7))
+    plan = cb.planned_forwards(cfg)
+    by_seed = plan["per_seed_by_seed"]
+    assert set(by_seed) == {"0", "7"}
+    assert by_seed["0"]["per_seed"] != by_seed["7"]["per_seed"]
+    assert plan["per_seed"] == by_seed["0"]["per_seed"]
+    assert plan["total"] == sum(p["per_seed"] for p in by_seed.values())
+    alone = cb.planned_forwards(replace(cfg, seeds=(7,)))
+    assert "per_seed_by_seed" not in alone
+    assert alone["per_seed"] == alone["total"] == by_seed["7"]["per_seed"]
+    assert cb.plan_for_seed(plan, 7) == by_seed["7"]
+    result = run_counted(cfg)
+    assert cb.PLAN_BY_SEED_NOTE in result["reading_notes"]
+    for report in result["per_seed"]:
+        expected = by_seed[str(report["seed"])]["per_seed"]
+        assert report["planned_forwards"] == report["batched_forwards"] == expected
+
+
+def test_plan_is_checked_before_loading_models(tmp_path, monkeypatch):
+    def broken_plan(config):
+        raise RuntimeError("broken plan")
+
+    monkeypatch.setattr(cb, "planned_forwards", broken_plan)
+    monkeypatch.setattr(
+        cb.twoobj, "TwoObjBackend", lambda *args: pytest.fail("Model loaded before the plan")
+    )
+    with pytest.raises(RuntimeError, match="broken plan"):
+        cb.main(cli_args(config(tmp_path)))
+
+
+def test_context_strata_direct(tmp_path):
+    cfg = config(tmp_path, noun_orders="both", matched_fit_size=True)
+    base = cfg.base_contexts
+    items = cb.profiles(cfg.contexts, base_contexts=base)
+    rows = cb.queries(items, 0)
+    mapping = cb.donor_maps(cfg, 0)["swapped"]
+    fitted = MATCHED[True]["a"]
+    donor_hit = [i % 3 == 0 for i in range(len(rows))]
+    logits = torch.zeros(len(rows), 4)
+    for i, row in enumerate(rows):
+        donor = row.candidates.index(items[mapping[row.profile.id]].colours[row.object_index])
+        logits[i, donor if donor_hit[i] else (donor + 1) % 4] = 1.0
+    baseline = torch.randn(len(rows), 4, generator=torch.Generator().manual_seed(3))
+    strata = cb.context_in_fit_strata(
+        cfg, "held_out_pairs_matched_a", logits, rows, baseline,
+        mapping=mapping, items=items, swapped=True,
+    )
+    _, _, logp = cb.ridge.row_metrics(logits, rows)
+    _, _, base_logp = cb.ridge.row_metrics(baseline, rows)
+    for name, wanted in (("in_fit", True), ("other_order_only", False)):
+        idx = [i for i, row in enumerate(rows) if (row.profile.group in fitted) is wanted]
+        stats = strata[name]
+        rate = sum(donor_hit[i] for i in idx) / len(idx)
+        assert stats["swapped_follow_rate"] == stats["donor_follow_rate"] == rate
+        assert stats["delta_logp_vs_no_message"] == pytest.approx(
+            float((logp[idx] - base_logp[idx]).mean())
+        )
+
+
+def test_strata_agree_with_their_block(tmp_path):
+    cfg = replace(
+        launch_config(
+            tmp_path, "--smoke", "--matched-fit-size", "--regimes", "held_out_pairs_matched_a"
+        ),
+        seeds=(0,),
+        device="cpu",
+        game_alphas=(0.001, 1000.0),
+    )
+    result = run_counted(cfg)
+    curves = 0
+    for cell in result["per_seed"][0]["cells"]:
+        regime = cell["regimes"]["held_out_pairs_matched_a"]
+        blocks = list(regime["conditions"].values())
+        curve = regime.get("intact_by_alpha", {})
+        if curve:
+            curves += 1
+            assert len({s["mean_logp_correct"] for s in curve.values()}) == 2
+        for stats in [*blocks, *curve.values()]:
+            strata = stats["by_context_in_fit"].values()
+            for key in ("mean_logp_correct", "donor_follow_rate"):
+                if stats[key] is None:
+                    assert all(s[key] is None for s in strata)
+                    continue
+                weighted = sum(s[key] * s["total"] for s in strata) / stats["total"]
+                assert weighted == pytest.approx(stats[key]), key
+    assert curves
