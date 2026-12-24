@@ -72,9 +72,10 @@ sha256 of their raw inputs.
 
 ## LLM assistance
 
-Code written by Codex from briefs, reviewed by Claude Opus; notes
-drafted with Claude and checked by Claude Opus review passes; no second
-human reader yet.
+Code written by Codex from briefs, reviewed by Claude Opus; one
+derivation script (`make_cells14.py`) and the repository scaffold by
+Claude Sonnet; notes drafted with Claude and checked by Claude Opus
+review passes; no second human reader yet.
 
 ## Licence
 

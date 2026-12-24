@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -715,10 +716,12 @@ def test_modern_missing_cell_in_one_seed(tmp_path):
 
 
 def test_real_smoke_pair(tmp_path):
-    directory = Path(
-        "/private/tmp/claude-501/-Users-electron-code-hypneum-lab/"
-        "8f0ba8dc-b784-45be-8e14-ce2f3c138bf4/scratchpad/res/new6"
-    )
+    # Raw smoke files are not in the repository: point LBZ_SMOKE_DIR at
+    # a directory that holds them to run this test.
+    location = os.environ.get("LBZ_SMOKE_DIR")
+    if not location:
+        pytest.skip("smoke pair unavailable")
+    directory = Path(location)
     rows = directory / "ridge_bridge-smoke2-rows-20261220.jsonl.gz"
     summary = directory / "ridge_bridge-smoke2-20261220T095724.json"
     if not (rows.exists() and summary.exists()):
