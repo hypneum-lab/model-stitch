@@ -1,0 +1,300 @@
+# Synthesis of the latent-bridge-zo pilot (2026-12-25)
+
+Status: exploratory summary of `results-2026-12-20.md` ("the note").
+Nothing is preregistered. No number here is new or recomputed; section
+references are to the note. Where sections disagree, the later one is
+followed. The note states that nothing in it supports a claim under
+the repository rule on new empirical claims. "Support" below means an
+exploratory reading on one model pair and one host. Sections 2n and 2o
+use three seeds; the other numbered runs (1 to 2m) use five.
+
+Terms used below:
+- sender, receiver: the frozen Qwen2.5-0.5B and 1.5B Instruct models.
+- ridge map: a linear map fitted in closed form from a sender state to
+  a receiver state; graft: placing a state in the receiver's pass.
+- intact, deranged: the message of the same item, or of another one;
+  swapped donor: a donor with the two colours exchanged.
+- no message: the receiver alone. Without a message the receiver
+  favours one label (A in the name and concept games, B in the
+  two-object bridge games), so 0.25 is a floor set by label rotation
+  or balance.
+- held-out: the tested item (name, pair, context) is not in the fit. A
+  context is a noun-pair-by-template combination.
+- presence: share of rows answered with one of the two colours of the
+  sentence; binding: among those, share with the queried object's.
+- `End` source: one sender vector, taken at the `End` token and mapped
+  to both colour slots. Second colour token: the same, from that
+  token.
+- matched fit: both orders in the fit, one order per context, 12
+  contexts, the size of a one-order fit; half fit: the 6 contexts of
+  one order inside a matched fit.
+- bag: the description lower-cased, without punctuation or stop-list
+  words, order kept.
+- game mode: penalty chosen on the receiver's log probability of the
+  correct label.
+
+## 1. What the pilot asked
+
+The framing (`framing-2026-12-18.md`, section 1) asked whether a
+low-rank linear map between two frozen models can be learned from a
+scalar task signal by zeroth-order perturbation, and how far it lands
+from the same map trained by backpropagation. It states that this
+compares two optimisers on one adapter and does not test the emergence
+of a private code between agents. It planned a first feasibility stage
+(stage 0) before any optimiser (section 6).
+
+The note reports closed-form maps and grafts. It reports no
+zeroth-order arm and no gradient-trained arm: the framed comparison is
+not answered. The ridge maps are fitted on receiver states, not
+learned from a task signal; the receiver's score enters only the
+choice of the penalty. Stage 0 and four other early modules were run,
+but the note reports them without numbers because their cells are not
+in the repository (section 3).
+
+## 2. What was run
+
+| Sec. | Module | Question, in a few words | Run name |
+|---|---|---|---|
+| 1 | two-object self-graft | which positions carry the answer | `twoobj_full2` |
+| 2 | ridge name bridge | does a name absent from the fit pass | `ridge_bridge_full` |
+| 2b | per-row strata | what the name result depends on | `ridge_rows_full` |
+| 2c | two-object controls | is `End` read or needed | `twoobj_controls_full` |
+| 2d | ridge, two selections | effect of penalty selection | `ridge_full2` |
+| 2e | two bindings | two colours through the bridge | `compose_bridge_full` |
+| 2f | described concept | word not in the description | `concept_described_full6` |
+| 2g | category of exemplar | unseen exemplar, seen category | `concept_category_full6` |
+| 2h | ridge, wider grid | were grid edges limiting | `ridge_full3` |
+| 2i | both noun orders | colours by object in both orders | `compose_bridge_full2` |
+| 2j | categories held out | unseen category | `concept_category_full7` |
+| 2k | lexical folds | concept with no shared stem | `concept_described_full7` |
+| 2l | lexicon identity map | map fitted on outside words | `concept_category_full8` |
+| 2m | word maps, paraphrase | words, bag, other description | `concept_described_full8` |
+| 2n | order or context out | what the `End` read-out needs | `compose_bridge_full3` |
+| 2o | accuracy selection | selection rule and fit size | `compose_bridge_full4` |
+| 3 | earlier modules | qualitative only, no cells | not named |
+
+## 3. What the results support
+
+S1. In the receiver's self-graft, the colour answer is carried by the
+colour-token positions. Grafting both gives intact 0.992 to 0.998 and
+deranged 0.0005 to 0.0034 (replace, block 0). Grafting the receiver's
+own `End` state at the `End` position stays at 0.240 to 0.260 (floor
+0.25). This is not the `End` source of S3 to S5, where a sender vector
+is mapped into the colour slots. From block 16 on, later layers no
+longer need to read the colour positions, with a partial copy from
+block 8. One model, two queries, five seeds that share states
+(sections 1, 2c).
+
+S2. A ridge map carries names absent from the fit, and the receiver
+uses them (name token, sender block 11, receiver block 0). With the
+penalty chosen on reconstruction: 0.514 to 0.741 per seed, deranged
+0.229 to 0.241. Chosen on receiver log probability, a different
+procedure with the receiver in the loop: 0.643 to 0.886; on rows whose
+label is not A, intact 0.699, deranged 0.047, no message 0.023. These
+figures are at full rank. With the output projected to rank 8, most of
+the effect is lost (0.288 to 0.358 under reconstruction selection; 166
+to 205 of 572 under log probability selection); only one reduced rank
+was tried, with a penalty tuned at full rank. The note's most
+economical reading is an alignment of name features between two models
+of one family sharing a tokenizer, not evidence of a richer latent
+code. The size depends strongly on template and correct label
+(sections 2, 2b, 2d, 2h).
+
+S3. With both noun orders and every context in the fit, and the
+penalty chosen on receiver log probability, the receiver given the
+mapped `End` vector answers the colour of the queried object on
+held-out ordered colour pairs: 467 to 480 of 480 per seed, order and
+query (sender blocks 11 and 21, receiver block 0, three seeds). On the
+six pairs whose swap is also out of the fit, it answers the swapped
+donor's colour in 92 to 96 of 96 rows per order and query. This holds
+in fitted contexts only. Each colour was fitted with each object in
+each context and order, so an additive code still covers a held-out
+pair, and a code by noun is not separated from one by position
+combined with order and context. The penalty sits at the lowest grid
+value in 16 of 30 fits. Held-out pairs were not measured again under
+accuracy selection (sections 2i, 2n, 2o).
+
+S4. Fitted on one order, the map mostly follows order of mention
+(held-out colour pairs, three seeds). On the other order the receiver
+answers the other object's colour in 430 to 480 of 480 rows at block
+11, and in 294 to 428 at block 21, with distractors. Object and
+position coincide in such a fit, so its score on its own order is not
+evidence of object binding. On held-out contexts, under accuracy
+selection, a two-order `End` fit of 12 contexts gives 103 to 132 of
+240 on each order. That is below a one-order fit of 12 contexts on its
+own order (215 to 234), above it on the other order (9 to 41), and
+below a fit on the same 6 contexts of the scored order alone (137 to
+216): adding contexts in the other order lowers the result on the
+scored order (section 2o).
+
+S5. When a context, a template or a noun pair is out of the fit, the
+penalty rule changes the picture (three seeds). Selected on log
+probability, the two-order `End` maps are close to a constant message.
+Selected on accuracy, on held-out templates and noun pairs they give
+804 to 885 of 1,920 (488 to 527 before), 0.150 to 0.248 above no
+message. These counts pool both orders, and noun pairs are readable on
+forward rows only. Most of the rise comes with presence (0.50 to 0.56
+before, 0.78 to 0.93 now), and the mean log probability of the correct
+label falls further below no message. Binding per order, nominal floor
+0.5, is 0.48 to 0.50 on noun pairs (forward rows), 0.50 to 0.59 on
+templates, and 0.51 to 0.63 on held-out noun-pair-by-template
+combinations, where it depends on the selected penalty. The
+swapped-donor contrast reads binding at both queries on templates at
+block 21 only, and none on noun pairs; it is a count without a
+standard error or test, and the three seeds score the same maps there
+(sections 2n, 2o).
+
+S5b. The second colour token, also a single sender vector, keeps more
+binding than `End` on held-out noun-pair-by-template combinations: 352
+to 363 of 480 with binding 0.72 to 0.79, against 223 to 260 and 0.51
+to 0.63 for `End` (two-order fits, accuracy selection, three seeds).
+On held-out templates it gives 1,035 to 1,181 of 1,920 with binding
+0.57 to 0.73. On held-out noun pairs it answers the colour mentioned
+second, with binding 0.49 to 0.51. Its matched fits mostly answer the
+colour mentioned second too, and fit size alone is not given as the
+cause (section 2o).
+
+S6. Exemplars of categories absent from the fit are placed in the
+right category by the receiver through an identity map fitted on 2,048
+outside words: 0.919 to 0.947 across six cells (pooled over five fold
+partitions), against 0.967 for the word as text. A map onto the fitted
+categories gives 0.326 to 0.358 (940 to 1,031 of 2,880), against 716
+for no message. The lexicon holds near words of the test categories;
+one lexicon draw; no token-table baseline. The map is fitted to pass
+word identity; the receiver does the categorising (sections 2j, 2l).
+
+S7. For a described word absent from the fit, the gain is weak and
+survives a fit with no shared stem or five-letter prefix: intact 224,
+213, 223, 229 of 656 in four cells (site by target), sender block 21
+only, against 160 with no message and 295 for the last content word
+given to the receiver as text. About half of the excess comes from
+occupations. The gain sits where the sender itself solves the game;
+per seed, the interval over no message excludes zero in three or four
+seeds of five. The clean and matched fits do not differ detectably,
+but a loss of up to about half the gain is not excluded. The
+description reduced to a bag (lower-cased, no punctuation, stop-list
+words removed, order kept) gives 204 and 212 against 224 and 213 (last
+description token, block 0 and embedding; sections 2f, 2k, 2m).
+
+S8. Under the same exclusion, with each concept fitted in its other
+description, rows without overlap give 0.388 and 0.391 (block 0,
+embedding), +0.142 and +0.148 over no message (differences are means
+over concepts). The note reads this as meeting the "across
+paraphrases" criterion of the module's outcome guide, at one site and
+sender block, far below the fitted description (section 2m).
+
+## 4. What the results do not support
+
+- That zeroth-order was compared with backpropagation: neither arm is
+  reported (framing sections 1 and 7; no such arm appears in the
+  note).
+- That `End` is "written but not read", or that `End` is not needed in
+  general: still not established (sections 1, 2c, 4).
+- A capacity bound, from the one-colour graft or from the rank-8
+  result (sections 1, 2, 2d).
+- That the embedding target is worse than block 0: the gap came from
+  penalty selection on reconstruction error (sections 2, 2d).
+- That the final token at sender block 11 carries nothing. On rows
+  whose label is not A, a small excess over no message remains (+0.016
+  and +0.028) at the grid edge, while the mean log probability stays
+  below no message in four of five seeds; the site is still open
+  (sections 2d, 2h, 5).
+- That the sender states hold, or lack, an object-indexed code: only
+  ridge maps were tried, with no sender-side intervention (sections
+  2e, 2n, 2o).
+- That the small excess over deranged on held-out templates or noun
+  pairs under log probability selection is binding: it reflects which
+  colours are present (section 2n).
+- That a near-zero shuffle contrast means an unused message: the
+  message can be constant (section 2n).
+- That the gap between matched and one-order `End` fits is only a
+  matter of fewer rows of the scored order: that explains 37 to 42 per
+  cent of the mean difference (section 2o).
+- That fit size alone explains why the matched second colour token
+  fits answer the colour mentioned second: size and penalty are not
+  separated (section 2o).
+- That a category feature passes. The lexicon map passes word
+  identity and the receiver categorises; transmission of anything
+  computed beyond the input token's identity is open (sections 2g,
+  2l).
+- That the concept passes rather than salient words through their
+  meaning. The main map on the last word alone recovers 0.32 to 0.61
+  of the gain; keyword baselines are not bounds (sections 2f, 2k).
+- That single-word states lack the information: the word-to-concept
+  maps stay near no message, and the run does not separate that from
+  a map that cannot learn it from 76 to 133 concepts (section 2m).
+- That the bag contrast measures syntax, or that the paraphrase excess
+  over the clean fit comes from the concept being fitted (section 2m).
+
+## 5. Open questions the note leaves (from its section 5)
+
+- Penalty and grid: the final-token site at sender block 11; a grid
+  below 1e-05 on held-out pairs and in one half fit.
+- Composition: a lower-rank or non-linear map in the context regimes;
+  a sender-side intervention; held-out pairs with matched fits; more
+  than two matched assignments; a test-penalty curve for the second
+  colour token.
+- Described concept: a shuffled-order bag; lexically separated inner
+  folds; a paraphrase fit matched in descriptions per concept; a
+  second site and sender block.
+- Category: a category map with more targets; exemplar
+  identification; a token-to-embedding table; a lexicon without near
+  words; fits of equal row count.
+- Coverage: two-object follow-ups of section 2c; cells for the
+  earlier modules (section 3); blocks 2 and 4 in game mode; a second
+  model pair and host.
+
+## 6. Limits that hold for everything above
+
+- One model pair, sharing a tokenizer, on one host; ridge maps only.
+- Seeds share source states and are not replications. Where fits pick
+  the same penalty, seeds can score the same maps.
+- Exploratory: no preregistered threshold. The game grids of 2f and 2h
+  were set after a grid edge had been seen, the best cell of 2f was
+  picked after the fact, and the accuracy criterion and matched fits
+  of 2o were introduced to answer points left open by 2n.
+
+- Standard errors and intervals cluster by names, pairs or concepts,
+  and are not replication uncertainties. No correction over cells.
+- Some quantities are copied from run summaries without recount (in
+  2n: selection criteria and unselected-penalty diagnostic; in 2o:
+  bootstrap intervals, penalty selections, test-penalty curve).
+- Review: code written by Codex and reviewed by Claude Opus; note
+  drafted with LLM assistance (2o by a Claude Sonnet agent) and
+  checked by Claude Opus critic passes; this synthesis drafted by
+  Claude Sonnet and checked by one Claude Opus pass, whose corrections
+  were applied and not re-read. The last corrections of 2o were not
+  re-read by a critic, and the queue scripts of 2l and 2m were not
+  independently reviewed. The note records no complete human reading,
+  and no review of the readings by another model family.
+
+## 7. Decisions for the PI
+
+P1. Composition: which open item, if any, comes next? A grid below
+1e-05; a lower-rank map; a non-linear map (needs new code); a
+sender-side intervention (needs new code); held-out pairs with matched
+fits; held-out pairs under accuracy selection; more matched
+assignments; a curve for the second colour token; or none.
+
+P2. Concept and category: which open item, if any? A shuffled-order
+bag and lexically separated inner folds; a matched paraphrase fit; a
+second site and block; more category targets; the
+exemplar-identification game; the token-table baseline (needs new
+code); a cleaned lexicon; fits of equal row count; or none.
+
+P3. Coverage: a second model pair and host; cells for the earlier
+modules; two-object follow-ups; receiver blocks 2 and 4 in game mode;
+the final-token site at sender block 11; or keep the present scope.
+
+P4. Status: stay exploratory or become a preregistered study (framing
+D5)? Is the framed zeroth-order against backpropagation comparison
+(framing stages 1 and 2) still wanted, or set aside? Those stages are
+not ready to run: loss, parameterisation and rank, and backend are
+still open (framing D2 to D4), and rank 8 lost most of the effect in
+the name game. Framing D1 (cross-family pair), D6 (cross-reading two
+lab notes) and D7 (quantum track) are also still open.
+
+P5. Before anything relies on this: a second human reading of the
+note, a further critic pass on the last corrections of 2o, a review of
+the readings by another model family, several of these, or none for
+now?
