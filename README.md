@@ -1,0 +1,81 @@
+# model-stitch
+
+Maps between the hidden states of two frozen language models, and
+whether the receiver uses the message it is given.
+
+A Hypneum Lab repository.
+
+## Status
+
+Exploratory. Nothing is frozen or tagged, and nothing here is an
+empirical claim: one model pair, one host, and query seeds that share
+their source states.
+
+## Where to read
+
+- [`framing-2026-12-18.md`](docs/prereg/latent-bridge-zo/framing-2026-12-18.md):
+  the framing note. It is not a preregistration.
+- [`results-2026-12-20.md`](docs/prereg/latent-bridge-zo/results-2026-12-20.md):
+  exploratory read-outs. Each number is a cell of a `cells*.json` file
+  in `docs/superpowers/research/2026-12-20-latent-bridge-zo/`.
+
+## Layout
+
+- `experiments/latent_bridge_zo/`: experiment code.
+- `tests/`: tests.
+- `docs/`: notes, derived cells, provenance.
+
+## Running the tests
+
+```bash
+uv sync --extra dev
+uv run python -m pytest
+uv run ruff check .
+```
+
+## Provenance
+
+Extracted on 2026-12-24 from `hypneum-lab/nerve-wml`, branch
+`docs/latent-bridge-zo` (pull request #138, head `0909d99`), with
+`git filter-repo`. File paths and contents are unchanged. Commit
+identifiers have changed; the correspondence is in
+[`docs/provenance/commit-map.tsv`](docs/provenance/commit-map.tsv). One
+commit message was corrected.
+
+The pilot was named `latent-bridge-zo`, "zo" standing for zeroth-order
+optimisation, which no longer describes the code. The directory and
+package names keep it: the cells files record the sha256 of the code,
+and the notes cite these paths, so neither was touched.
+
+## Environment of the runs
+
+Read from the virtual environment of the host that ran the pilot, one
+RTX 4090 host:
+
+| Package | Version |
+|---|---|
+| Python | 3.12.3 |
+| torch | 2.16.0 |
+| numpy | 2.5.5 |
+| scipy | 1.18.1 |
+| scikit-learn | 1.10.0 |
+| transformers | 5.27.1 |
+| tokenizers | 0.23.3 |
+| safetensors | 0.8.0 |
+
+`pyproject.toml` takes these as lower bounds. No lock file is committed.
+
+## Raw files
+
+Raw result files are not in the repository. The cells files record the
+sha256 of their raw inputs.
+
+## LLM assistance
+
+Code written by Codex from briefs, reviewed by Claude Opus; notes
+drafted with Claude and checked by Claude Opus review passes; no second
+human reader yet.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE).

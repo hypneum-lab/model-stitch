@@ -1,0 +1,35 @@
+[project]
+name = "model-stitch"
+version = "0.0.0"
+description = "Maps between the hidden states of two frozen language models"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Clément Saillant" }]
+# Lower bounds are the versions installed on the host that ran the pilot.
+dependencies = [
+  "torch>=2.16.0",
+  "numpy>=2.5.5",
+  "scipy>=1.18.1",
+  "scikit-learn>=1.10.0",
+  "transformers>=5.27.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = ["slow: marks tests as slow (deselect with '-m \"not slow\"')"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "N"]
+ignore = []
