@@ -7,7 +7,7 @@ extracted from nerve-wml (`docs/provenance/commit-map.tsv`).
 ## Commands
 
 ```bash
-uv sync --extra dev
+uv sync --locked --extra dev
 uv run python -m pytest
 uv run ruff check .
 ```
@@ -20,6 +20,8 @@ uv run ruff check .
 - Never modify a file of `experiments/latent_bridge_zo/` already
   referenced by a `code_sha256` without a new run.
 - Compute on macM1 or on the GPU host, never on the laptop.
+- Dependencies: `uv.lock` is the baseline; a version bump is a pull request
+  reviewed line by line by the PI, never an automatic update.
 - Draft pull requests only; the PI merges.
 - Commits: subject <= 50 characters, body <= 72 per line, no AI
   attribution.
