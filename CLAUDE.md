@@ -7,7 +7,7 @@ extracted from nerve-wml (`docs/provenance/commit-map.tsv`).
 ## Commands
 
 ```bash
-uv sync --extra dev
+uv sync --locked --extra dev
 uv run python -m pytest
 uv run ruff check .
 ```
@@ -24,6 +24,8 @@ uv run ruff check .
   produced its run; that version stays retrievable by its commit.
   Never edit a `code_sha256` by hand (PI decision, 2026-12-24).
 - Compute on macM1 or on the GPU host, never on the laptop.
+- Dependencies: `uv.lock` is the baseline; a version bump is a pull request
+  reviewed line by line by the PI, never an automatic update.
 - Draft pull requests only; the PI merges.
 - Commits: subject <= 50 characters, body <= 72 per line, no AI
   attribution.

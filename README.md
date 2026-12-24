@@ -28,7 +28,7 @@ their source states.
 ## Running the tests
 
 ```bash
-uv sync --extra dev
+uv sync --locked --extra dev
 uv run python -m pytest
 uv run ruff check .
 ```
@@ -63,7 +63,24 @@ RTX 4090 host:
 | tokenizers | 0.23.3 |
 | safetensors | 0.8.0 |
 
-`pyproject.toml` takes these as lower bounds. No lock file is committed.
+`pyproject.toml` takes these as lower bounds. `uv.lock` pins the resolved
+versions with their hashes. Packages read from that host are constrained to
+its versions; the NVIDIA, CUDA and triton wheels are resolved from torch's
+metadata. The development tools were not on that host and are held at the
+versions of the nerve-wml lock file.
+
+## References to other repositories
+
+Some references in the notes and tests point outside this repository:
+
+- `docs/prereg/n10d/protocol.md` is in `hypneum-lab/nerve-wml`.
+- `src/bouba_sens/nerve.py` is in `hypneum-lab/bouba_sens`.
+- `library:references/notes/...` are reading notes of a private library of
+  the lab; they are not in this repository.
+- Commit identifiers cited in the tests and in this file are those of
+  nerve-wml;
+  [`docs/provenance/commit-map.tsv`](docs/provenance/commit-map.tsv) gives
+  the corresponding ones here.
 
 ## Raw files
 
