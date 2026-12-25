@@ -725,7 +725,7 @@ def module_verdicts(checks: dict, equal_vocab: bool, equal_files: bool, same_nam
         "Keyword words other than the last content word.",
         end_to_end,
     ]
-    return {
+    rows = {
         "ridge_bridge": verdict(
             checks,
             [*on("candidate_names", "both"), *on("someone", "receiver"),
@@ -752,7 +752,10 @@ def module_verdicts(checks: dict, equal_vocab: bool, equal_files: bool, same_nam
         "twoobj_controls": verdict(
             checks, two_objects,
             [*on("twoobj_slots", "receiver"), *on("before_end", "receiver")],
-            not_run=["End probe reproduction against published accuracies (needs the model)."],
+            not_run=[
+                "End probe reproduction against published accuracies (needs the model; "
+                "--no-reference records it without blocking)."
+            ],
         ),
         "compose_bridge": verdict(
             checks,
@@ -791,6 +794,13 @@ def module_verdicts(checks: dict, equal_vocab: bool, equal_files: bool, same_nam
             not_run=["Their prompts in context."],
         ),
     }
+    if any(f.startswith("names16@") for f in rows["vocab_bridge"]["failed_lists"]):
+        rows["vocab_bridge"]["option_not_audited"] = (
+            "This verdict is for the default 16 names. vocab_bridge --identities takes 16 "
+            "other names (distinct strict-mask prefixes); see "
+            "lists.names16.replacement_candidates_both."
+        )
+    return rows
 
 
 def audit(paths: dict[str, str], ids: dict[str, str], revisions: dict[str, str],
@@ -826,7 +836,7 @@ def audit(paths: dict[str, str], ids: dict[str, str], revisions: dict[str, str],
     eligible = [ridge.filter_names(backends[s].tokenizer, minimum=0) for s in SIDES]
     same_eligible = eligible[0] == eligible[1]
 
-    name_source = cite(vocab.name_tokens, "for name in NAMES")
+    name_source = cite(vocab.name_tokens, "leading_space_token(")
     two_source = cite(twoobj.verify_tokens, "if len(ids) != 1")
     compose_source = cite(compose.token_ids, "if len(encoded) != 1")
     names16 = fixed_list(backends, NAMES, len(NAMES), name_source)

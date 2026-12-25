@@ -1,6 +1,6 @@
 {
  "tool": "experiments/pair_audit/tokenizer_audit.py",
- "tool_sha256": "9e4b069c83110a8f3a7da8063f664f930f1b37b7c1c0deb3f0726e1da5c7e2a8",
+ "tool_sha256": "ca2f16354345ed928013935a9e63da433d2f3644ae19c5b35a9657f21671c2e5",
  "versions": {
   "transformers": "5.27.1",
   "tokenizers": "0.23.3"
@@ -48,9 +48,9 @@
    ],
    "failed_in_context": [],
    "identity_guards": [
-    "tokenizer.json sha256 equal (ridge_bridge.py:1402)",
-    "vocabularies equal (ridge_bridge.py:1404)",
-    "eligible name ids equal (ridge_bridge.py:1407)"
+    "tokenizer.json sha256 equal (ridge_bridge.py:1426)",
+    "vocabularies equal (ridge_bridge.py:1428)",
+    "eligible name ids equal (ridge_bridge.py:1431)"
    ],
    "blocking_identity_guards": [],
    "executed_checks_pass": true,
@@ -66,15 +66,16 @@
    "in_context_checks_run": [],
    "failed_in_context": [],
    "identity_guards": [
-    "vocabularies equal (vocab_bridge.py:658)",
-    "16 name ids equal (vocab_bridge.py:669)"
+    "vocabularies equal (vocab_bridge.py:686)",
+    "16 name ids equal (vocab_bridge.py:698)"
    ],
    "blocking_identity_guards": [],
    "executed_checks_pass": false,
    "checks_not_run": [
     "Name and carrier slots in context.",
-    "Guard: sender head rows equal receiver embedding rows (vocab_bridge.py:677); a model property, not readable from a tokenizer."
-   ]
+    "Guard: sender head rows equal receiver embedding rows (vocab_bridge.py:706); a model property, not readable from a tokenizer."
+   ],
+   "option_not_audited": "This verdict is for the default 16 names. vocab_bridge --identities takes 16 other names (distinct strict-mask prefixes); see lists.names16.replacement_candidates_both."
   },
   "twoobj": {
    "items_pass": true,
@@ -101,7 +102,7 @@
    "blocking_identity_guards": [],
    "executed_checks_pass": true,
    "checks_not_run": [
-    "End probe reproduction against published accuracies (needs the model)."
+    "End probe reproduction against published accuracies (needs the model; --no-reference records it without blocking)."
    ]
   },
   "compose_bridge": {
@@ -128,8 +129,8 @@
    ],
    "failed_in_context": [],
    "identity_guards": [
-    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
-    "vocabularies equal (concept_bridge.py:347)"
+    "tokenizer.json sha256 equal (concept_bridge.py:1600)",
+    "vocabularies equal (concept_bridge.py:398)"
    ],
    "blocking_identity_guards": [],
    "executed_checks_pass": true,
@@ -149,8 +150,8 @@
    ],
    "failed_in_context": [],
    "identity_guards": [
-    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
-    "vocabularies equal (concept_bridge.py:347)"
+    "tokenizer.json sha256 equal (concept_bridge.py:1600)",
+    "vocabularies equal (concept_bridge.py:398)"
    ],
    "blocking_identity_guards": [],
    "executed_checks_pass": true,
@@ -169,8 +170,8 @@
    ],
    "failed_in_context": [],
    "identity_guards": [
-    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
-    "vocabularies equal (concept_bridge.py:347)"
+    "tokenizer.json sha256 equal (concept_bridge.py:1600)",
+    "vocabularies equal (concept_bridge.py:398)"
    ],
    "blocking_identity_guards": [],
    "executed_checks_pass": true,
@@ -244,11 +245,11 @@
   "vocab_bridge.name_tokens": {
    "sender": {
     "passes": false,
-    "error": "Expected a single leading-space token for 'Irene': [7361, 662]"
+    "error": "Expected a single leading-space token for 'Irene': [7361, 662] decoding to [' Ire', 'ne']"
    },
    "receiver": {
     "passes": false,
-    "error": "Expected a single leading-space token for 'Irene': [7361, 662]"
+    "error": "Expected a single leading-space token for 'Irene': [7361, 662] decoding to [' Ire', 'ne']"
    }
   }
  },
@@ -1792,7 +1793,7 @@
   "names16": {
    "n_candidates": 16,
    "minimum": 16,
-   "minimum_source": "vocab_bridge.py:115",
+   "minimum_source": "vocab_bridge.py:135",
    "sender": {
     "admissible": 14,
     "rejected": [
@@ -1980,7 +1981,7 @@
   "candidate_names": {
    "n_candidates": 145,
    "minimum": 64,
-   "minimum_source": "ridge_bridge.py:169 (MIN_NAMES, ridge_bridge.py)",
+   "minimum_source": "ridge_bridge.py:183 (MIN_NAMES, ridge_bridge.py)",
    "sender": {
     "admissible": 129,
     "rejected": [
@@ -2549,7 +2550,7 @@
   "colours_compose": {
    "n_candidates": 6,
    "minimum": 6,
-   "minimum_source": "compose_bridge.py:581",
+   "minimum_source": "compose_bridge.py:593",
    "sender": {
     "admissible": 6,
     "rejected": [],
@@ -2637,7 +2638,7 @@
   "someone": {
    "n_candidates": 1,
    "minimum": 1,
-   "minimum_source": "vocab_bridge.py:670",
+   "minimum_source": "vocab_bridge.py:699",
    "sender": {
     "admissible": 1,
     "rejected": [],
@@ -2786,7 +2787,7 @@
     "items": 96,
     "per_type": 16
    },
-   "minimum_source": "concept_bridge.py:325, concept_bridge.py:341",
+   "minimum_source": "concept_bridge.py:376, concept_bridge.py:392",
    "note": "Upper bound: the receiver prescreen needs the model and re-checks.",
    "sender": {
     "admissible": 188,
@@ -3661,7 +3662,7 @@
     "categories": 10,
     "exemplars_per_category": 10
    },
-   "minimum_source": "concept_bridge.py:328, concept_bridge.py:341",
+   "minimum_source": "concept_bridge.py:379, concept_bridge.py:392",
    "sender": {
     "admissible": 242,
     "eligible_by_type": {
@@ -5689,10 +5690,10 @@
     "categories": 12,
     "exemplars_per_category": 10
    },
-   "minimum_source": "concept_bridge.py:327, concept_bridge.py:341",
+   "minimum_source": "concept_bridge.py:378, concept_bridge.py:392",
    "exact_categories_in_split": {
     "value": 12,
-    "source": "concept_bridge.py:492"
+    "source": "concept_bridge.py:543"
    },
    "sender": {
     "admissible": 242,
@@ -7717,7 +7718,7 @@
   },
   "lexicon": {
    "minimum": 2048,
-   "minimum_source": "concept_bridge.py:654 (size is --lexicon-size, 2048 in the published run)",
+   "minimum_source": "concept_bridge.py:705 (size is --lexicon-size, 2048 in the published run)",
    "sender": {
     "admissible": 18656,
     "passes": true,
