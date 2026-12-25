@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import re
 from collections import defaultdict
 from contextlib import ExitStack
@@ -173,6 +174,13 @@ class Config:
     selection_criterion: str = "logp"
     matched_fit_size: bool = False
     regimes: tuple[str, ...] | None = None
+    open_blocks: bool = False
+    record_models: bool = False
+
+    @property
+    def model_provenance(self):
+        """Either option for another model pair records which models ran."""
+        return self.open_blocks or self.record_models
 
     @property
     def base_contexts(self):
@@ -202,12 +210,16 @@ class Config:
         ridge.validate_game_alphas(self.game_alphas)
         if self.noun_orders not in ("fixed", "both"):
             raise ValueError("Expected noun_orders fixed or both")
+        if self.open_blocks and self.sender_blocks is None:
+            raise ValueError("Open blocks require explicit sender blocks")
         if self.sender_blocks is not None and (
             not self.sender_blocks
-            or not set(self.sender_blocks) <= {11, 17, 21}
+            or (not self.open_blocks and not set(self.sender_blocks) <= {11, 17, 21})
+            or min(self.sender_blocks) < 0
             or len(set(self.sender_blocks)) != len(self.sender_blocks)
         ):
-            raise ValueError("Expected distinct sender blocks from 11, 17, 21")
+            allowed = "nonnegative" if self.open_blocks else "from 11, 17, 21"
+            raise ValueError(f"Expected distinct sender blocks {allowed}")
         if not set(self.fit_orders) <= {"forward", "reversed"} or len(set(self.fit_orders)) != len(
             self.fit_orders
         ):
@@ -1446,6 +1458,28 @@ def receiver_control(receiver, targets, train, outer, baseline, output, seed, co
     return report
 
 
+def require_blocks_in_models(config, receiver, sender):
+    for side, backend, blocks in (
+        ("Sender", sender, config.sender_layers),
+        ("Receiver", receiver, config.target_layers),
+    ):
+        count = len(backend.blocks)
+        for block in blocks:
+            if block >= count:
+                raise ValueError(f"{side} block {block} out of range: the model has {count} blocks")
+
+
+def model_record(path, revision, backend):
+    # Same names and definitions as ridge_bridge. The id is the directory name
+    # only: the record adds no local path.
+    return dict(
+        id=Path(os.path.abspath(path)).name,
+        revision=revision,
+        n_layers=len(backend.blocks),
+        width=backend.model.get_input_embeddings().weight.shape[1],
+    )
+
+
 def checkpoint(config, report):
     write_partial(f"{config.out}.seed-{report['seed']}", report)
 
@@ -1453,6 +1487,7 @@ def checkpoint(config, report):
 @torch.no_grad()
 def run_compose_bridge(config, receiver, sender):
     config.validate()
+    require_blocks_in_models(config, receiver, sender)
     require_new_outputs(config)
     plan = planned_forwards(config)
     recorded = asdict(config)
@@ -1463,6 +1498,9 @@ def run_compose_bridge(config, receiver, sender):
             del recorded[name]
         else:
             new_options = True
+    for name in ("open_blocks", "record_models"):
+        if not recorded[name]:
+            del recorded[name]
     measured = dict.fromkeys(key[0] for key in measured_splits(config, 0))
     result = dict(
         complete=False,
@@ -1497,6 +1535,22 @@ def run_compose_bridge(config, receiver, sender):
         ),
         per_seed=[],
     )
+    if config.model_provenance:
+        result["tokenizer_sha256"] = dict(
+            sender=sender.tokenizer_fingerprint,
+            receiver=receiver.tokenizer_fingerprint,
+        )
+        result["models"] = dict(
+            sender=model_record(config.sender, config.sender_rev, sender),
+            receiver=model_record(config.receiver, config.receiver_rev, receiver),
+        )
+        # Filled from the no-message control of each seed; replaces the modal
+        # label that the default note reports from an earlier run.
+        result["no_message_modal_labels"] = {}
+        result["reading_notes"][0] = result["reading_notes"][0].replace(
+            "in compose_bridge_full the modal label was B.",
+            "no_message_modal_labels holds the labels measured in this run.",
+        )
     if config.selection_criterion == "accuracy":
         result["reading_notes"].append(ACCURACY_SELECTION_NOTE)
     items = profiles(config.contexts, base_contexts=config.base_contexts)
@@ -1569,6 +1623,19 @@ def run_compose_bridge(config, receiver, sender):
             try:
                 states[seed] = preflight(config, receiver, sender, rows, tokens, output, report)
                 verify(count - start, plan_for_seed(plan, seed)["preflight"])
+                if config.model_provenance:
+                    result["no_message_modal_labels"][str(seed)] = [
+                        {
+                            key: q[key]
+                            for key in (
+                                "object_index",
+                                "modal_label",
+                                "modal_label_share",
+                                "modal_label_tied",
+                            )
+                        }
+                        for q in report["controls"]["no_message"]["per_query"]
+                    ]
             except Exception as exc:
                 report["abort_reason"] = str(exc)
                 raise
@@ -1706,6 +1773,8 @@ def parse_args(argv=None):
     parser.add_argument("--selection-criterion", choices=("logp", "accuracy"), default="logp")
     parser.add_argument("--matched-fit-size", action="store_true")
     parser.add_argument("--regimes", nargs="+")
+    parser.add_argument("--open-blocks", action="store_true")
+    parser.add_argument("--record-models", action="store_true")
     args = vars(parser.parse_args(argv))
     args["seeds"] = tuple(args["seeds"] or ((0,) if args["smoke"] else range(5)))
     args["game_alphas"] = tuple(sorted(args["game_alphas"]))

@@ -104,6 +104,8 @@ class Config:
     sites: tuple[str, ...] = vocab.SITES
     game_ranks: tuple[Rank, ...] = GAME_RANKS
     game_alphas: tuple[float, ...] = GAME_ALPHAS
+    # Lift the closed block lists for other model pairs; needs both layer filters.
+    open_blocks: bool = False
 
     @property
     def sender_layers(self) -> tuple[int, ...]:
@@ -135,9 +137,21 @@ class Config:
             raise ValueError("Expected distinct nonnegative seeds")
         if self.batch_size < 4:
             raise ValueError("Expected batch size >= 4")
-        for values, allowed in (
+        block_choices = (
             (self.sender_layers, SENDER_LAYERS),
             (self.target_layers, TARGET_LAYERS),
+        )
+        if self.open_blocks:
+            if not self.sender_layer_filter or not self.target_layer_filter:
+                raise ValueError("Open blocks require explicit sender and target layer filters")
+            for values, named in ((self.sender_layers, ()), (self.target_layers, ("embed",))):
+                if len(set(values)) != len(values) or not all(
+                    v in named or (isinstance(v, int) and v >= 0) for v in values
+                ):
+                    raise ValueError(f"Expected distinct nonnegative block indices: {values}")
+            block_choices = ()
+        for values, allowed in (
+            *block_choices,
             (self.sites, vocab.SITES),
             (self.game_ranks, GAME_RANKS),
         ):
@@ -1243,16 +1257,26 @@ def require_new_outputs(config: Config) -> None:
 def run_ridge_bridge(config: Config, receiver: HFBackend, sender: HFBackend) -> dict:
     config.validate()
     require_new_outputs(config)
-    if max(config.sender_layers) >= len(sender.blocks) or max(
-        k for k in config.control_layers if isinstance(k, int)
-    ) >= len(receiver.blocks):
-        raise ValueError("Requested layer outside model block range")
+    for role, layers, backend in (
+        ("sender", config.sender_layers, sender),
+        ("receiver", config.control_layers, receiver),
+    ):
+        highest = max(k for k in layers if isinstance(k, int))
+        if highest >= len(backend.blocks):
+            raise ValueError(
+                f"Requested layer outside model block range: {role} block {highest}, "
+                f"{role} has {len(backend.blocks)} blocks"
+            )
     if receiver.device != sender.device:
         raise ValueError("Sender and receiver must share a run device")
+    recorded = asdict(config)
+    # An option left at its default stays out of the output.
+    if not config.open_blocks:
+        del recorded["open_blocks"]
     result = {
         "schema_version": 4,
         "complete": False,
-        "config": asdict(config),
+        "config": recorded,
         "code_sha256": code_sha256(),
         "checks": {},
         "tokenization_audit": [],
@@ -1505,6 +1529,14 @@ def run_ridge_bridge(config: Config, receiver: HFBackend, sender: HFBackend) -> 
                         for layer in SENDER_LAYERS
                         for site in ("name_last_token", "final_token")
                     }
+                    # Blocks outside the closed list (open_blocks) draw from their
+                    # own streams, leaving the shared generator untouched.
+                    for site, layer in x_cache:
+                        if layer not in SENDER_LAYERS:
+                            stream = [seed, 3, regime_index, layer, vocab.SITES.index(site)]
+                            all_permutations[site, layer] = training_derangements(
+                                splits[regime], np.random.default_rng(stream)
+                            )
                     permutations[regime] = {key: all_permutations[key] for key in x_cache}
                     baseline = game.controls["no_message"]
                     common = {
@@ -1707,6 +1739,11 @@ def parse_args(argv: Sequence[str] | None = None) -> Config:
         ("game-ranks", "game_ranks", GAME_RANKS),
     ):
         parser.add_argument(f"--{option}", dest=dest, nargs="+", help=f"Choices: {choices}")
+    parser.add_argument(
+        "--open-blocks",
+        action="store_true",
+        help="Allow layers outside the listed choices; needs both layer filters",
+    )
     args = vars(parser.parse_args(argv))
     for key in ("sender_layer_filter", "target_layer_filter", "sites", "game_ranks"):
         values = args[key]

@@ -79,7 +79,7 @@ since removed and one cell that was not confirmed (section 3).
 | 2n | order or context out | what the `End` read-out needs | `compose_bridge_full3` |
 | 2o | accuracy selection | selection rule and fit size | `compose_bridge_full4` |
 | 2p | fixed penalty | swapped donors, penalty imposed | `compose_bridge_swap5_*` |
-| 3 | earlier modules | qualitative only, no cells | not named |
+| 3 | earlier modules | earlier grafts, anchors, vocabulary | `cells-early-modules.json` |
 
 ## 3. What the results support
 
@@ -271,16 +271,17 @@ the fitted description (section 2m).
   a sender-side intervention; held-out pairs with matched fits; more
   than two matched assignments; a test-penalty curve for the second
   colour token; swapped donors at equal absolute penalty, blocks 11
-  and 21, and at other penalties than 0.1 and 1.
+  and 21, and at other penalties than 0.1 and 1; inner folds of
+  `seen_pairs*` stratified by noun pair; a per-template breakdown of
+  the template result at both blocks; an 18-context fit.
 - Described concept: a shuffled-order bag; lexically separated inner
   folds; a paraphrase fit matched in descriptions per concept; a
   second site and sender block.
 - Category: a category map with more targets; exemplar
   identification; a token-to-embedding table; a lexicon without near
   words; fits of equal row count.
-- Coverage: two-object follow-ups of section 2c; cells for the
-  earlier modules (section 3); blocks 2 and 4 in game mode; a second
-  model pair and host.
+- Coverage: two-object follow-ups of section 2c; blocks 2 and 4 in
+  game mode; a second model pair and host.
 
 ## 6. Limits that hold for everything above
 
@@ -333,10 +334,10 @@ P2. Concept and category: which item of part 5, if any? Options of the
 present code cover a second site and sender block, and a lexicon fit
 of equal row count. The others need new code or new items. Or none.
 
-P3. Coverage: a second model pair and host; cells for the earlier
-modules; two-object follow-ups (attention masking needs new code);
-receiver blocks 2 and 4 in game mode; the final-token site at sender
-block 11; or keep the present scope.
+P3. Coverage: a second model pair and host; two-object follow-ups
+(attention masking needs new code); receiver blocks 2 and 4 in game
+mode; the final-token site at sender block 11; or keep the present
+scope.
 
 P4. Status: stay exploratory or become a preregistered study (framing
 D5)? Is the framed zeroth-order against backpropagation comparison
