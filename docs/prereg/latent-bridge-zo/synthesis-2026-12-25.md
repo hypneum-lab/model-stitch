@@ -5,7 +5,7 @@ Nothing is preregistered. No number here is new or recomputed; section
 references are to the note. Where sections disagree, the later one is
 followed. The note states that nothing in it supports a claim under
 the repository rule on new empirical claims. "Support" below means an
-exploratory reading on one model pair and one host. Sections 2n and 2o
+exploratory reading on one model pair and one host. Sections 2n to 2p
 use three seeds; the other numbered runs (1 to 2m) use five.
 
 Terms used below:
@@ -35,7 +35,7 @@ Terms used below:
 - bag: the description lower-cased, without punctuation or stop-list
   words, order kept.
 - game mode: penalty chosen on the receiver's log probability of the
-  correct label (on accuracy in section 2o).
+  correct label (on accuracy in section 2o; imposed in section 2p).
 
 ## 1. What the pilot asked
 
@@ -78,6 +78,7 @@ since removed and one cell that was not confirmed (section 3).
 | 2m | word maps, paraphrase | words, bag, other description | `concept_described_full8` |
 | 2n | order or context out | what the `End` read-out needs | `compose_bridge_full3` |
 | 2o | accuracy selection | selection rule and fit size | `compose_bridge_full4` |
+| 2p | fixed penalty | swapped donors, penalty imposed | `compose_bridge_swap5_*` |
 | 3 | earlier modules | qualitative only, no cells | not named |
 
 ## 3. What the results support
@@ -148,17 +149,26 @@ label falls further below no message. Binding per order, nominal floor
 0.5, is 0.48 to 0.50 on noun pairs (forward rows), 0.50 to 0.59 on
 templates, and 0.51 to 0.63 on held-out noun-pair-by-template
 combinations, where it depends on the selected penalty. At the
-selected penalties, the swapped-donor contrast is positive at both
-queries on templates at block 21 and not at block 11, where block and
-penalty are not separated (block 21 selects 0.1, block 11 selects 1;
-at test penalty 0.1 binding is above 0.5 at each query at both
-blocks); none is read on noun pairs. That contrast is a count without
-a standard error or test, and the three seeds score the same maps
-there (sections 2n, 2o). On held-out noun-pair-by-template
-combinations, block 11 gives a positive contrast at both queries at
-selected penalty 0.1 (two seeds) and a preference for the colour
-mentioned second at penalty 1 (one seed); at block 21 the contrast is
--1 to +44 at 0.1 and -8 to +18 at 1.
+selected penalties (0.1 at block 21, 1 at block 11), the swapped-donor
+contrast is positive at both queries on templates at block 21 and not
+at block 11. With the penalty imposed (section 2p), it is positive at
+each sender order and query at both blocks at 0.1 (12 of 12 entries
+each). At 1 it is not, at either block: 6 of 12 at block 11, which
+favours the colour mentioned second, and 9 of 12 at block 21, positive
+at query 0 and near zero at query 1. At equal relative penalty the
+difference between the blocks thus does not appear in that form. Block
+and absolute penalty are not separated: the absolute penalty is 17 to
+21 times larger at block 21 at the same grid value, and the two cells
+closest in absolute penalty (block 11 at 1, block 21 at 0.1, a factor
+of 1.7 to 2.1) are the two that differ. At 0.1 the contrast, both
+queries pooled, is still higher at block 21. Binding at both queries
+is not read on noun pairs. The contrast is a count without a standard
+error or test, and the three seeds score the same maps (sections 2n,
+2o, 2p). On held-out noun-pair-by-template combinations, block 11
+gives a positive contrast at both queries at selected penalty 0.1 (two
+seeds) and a preference for the colour mentioned second at penalty 1
+(one seed); at block 21 the contrast is -1 to +44 at 0.1 and -8 to +18
+at 1.
 
 S5b. The second colour token, also a single sender vector, keeps more
 binding than `End` on held-out noun-pair-by-template combinations: 352
@@ -260,7 +270,8 @@ the fitted description (section 2m).
 - Composition: a lower-rank or non-linear map in the context regimes;
   a sender-side intervention; held-out pairs with matched fits; more
   than two matched assignments; a test-penalty curve for the second
-  colour token.
+  colour token; swapped donors at equal absolute penalty, blocks 11
+  and 21, and at other penalties than 0.1 and 1.
 - Described concept: a shuffled-order bag; lexically separated inner
   folds; a paraphrase fit matched in descriptions per concept; a
   second site and sender block.
@@ -284,12 +295,14 @@ the fitted description (section 2m).
   picked after the fact, the accuracy criterion of 2o was adopted
   after the outer-row curve of 2n had shown more correct answers at
   low penalties, on the same items, and the matched fits of 2o were
-  introduced to answer a point left open by 2n.
+  introduced to answer a point left open by 2n. The two penalties of
+  2p were imposed after the results of 2o had been read.
 - Standard errors and intervals cluster by names, pairs or concepts,
   and are not replication uncertainties. No correction over cells.
 - Some quantities are copied from run summaries without recount (in
   2n: selection criteria and unselected-penalty diagnostic; in 2o:
-  bootstrap intervals, penalty selections, test-penalty curve).
+  bootstrap intervals, penalty selections, test-penalty curve; in 2p:
+  bootstrap intervals, penalty selections).
 - Review: code written by Codex and reviewed by Claude Opus (in 2i, 2j
   and 2k the last fixes were reviewed after the run; the queue scripts
   of 2l and 2m were not independently reviewed); note drafted with LLM
@@ -297,21 +310,24 @@ the fitted description (section 2m).
   critic passes (three for 2o, the corrections of the third applied
   and not re-read); this synthesis drafted by Claude Sonnet and
   checked by two Claude Opus passes, the corrections of the second
-  applied and not re-read. The note records no complete human reading.
+  applied and not re-read. Section 2p and its lines here were drafted
+  by a Claude Sonnet agent and reviewed by a Claude Opus critic pass
+  that recounted the per-row files with its own script; its
+  corrections were applied and not re-read. The note records no
+  complete human reading.
   A blind review by another model family (Gemini, no code execution)
   was done; its findings were checked against the code and the cells,
   and not all were confirmed; a second one (Codex) is planned.
 
 ## 7. Decisions for the PI
 
-P1. Composition: which item of part 5, if any, comes next? Options of
-the present code cover swapped donors at equal test penalty on
-held-out templates (a one-value `--game-alphas` grid; not run or
-tested that way), a grid below 1e-05, held-out pairs with matched
-fits, and held-out pairs under accuracy selection (not in the note's
-list). A lower-rank or non-linear map, a sender-side intervention,
-more matched assignments, an 18-context fit and a curve for the second
-colour token need new code. Or none.
+P1. Composition: which item of part 5, if any, comes next? Swapped
+donors at equal relative penalty on held-out templates were run
+(section 2p). Options of the present code cover a grid below 1e-05,
+held-out pairs with matched fits, and held-out pairs under accuracy
+selection (not in the note's list). A lower-rank or non-linear map, a
+sender-side intervention, more matched assignments, an 18-context fit
+and a curve for the second colour token need new code. Or none.
 
 P2. Concept and category: which item of part 5, if any? Options of the
 present code cover a second site and sender block, and a lexicon fit
