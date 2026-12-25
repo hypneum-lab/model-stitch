@@ -260,7 +260,10 @@ the fitted description (section 2m).
 - Composition: a lower-rank or non-linear map in the context regimes;
   a sender-side intervention; held-out pairs with matched fits; more
   than two matched assignments; a test-penalty curve for the second
-  colour token.
+  colour token; swapped donors at equal test penalty on held-out
+  templates, blocks 11 and 21, at 0.1 and at 1; inner folds of
+  `seen_pairs*` stratified by noun pair; a per-template breakdown of
+  the block 21 template result; an 18-context fit.
 - Described concept: a shuffled-order bag; lexically separated inner
   folds; a paraphrase fit matched in descriptions per concept; a
   second site and sender block.
@@ -270,6 +273,8 @@ the fitted description (section 2m).
 - Coverage: two-object follow-ups of section 2c; cells for the
   earlier modules (section 3); blocks 2 and 4 in game mode; a second
   model pair and host.
+- Derivation: one definition of the not-A floor across sections 2j
+  to 2m.
 
 ## 6. Limits that hold for everything above
 
