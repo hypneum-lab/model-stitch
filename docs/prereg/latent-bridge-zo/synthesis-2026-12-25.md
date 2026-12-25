@@ -155,9 +155,10 @@ at test penalty 0.1 binding is above 0.5 at each query at both
 blocks); none is read on noun pairs. That contrast is a count without
 a standard error or test, and the three seeds score the same maps
 there (sections 2n, 2o). On held-out noun-pair-by-template
-combinations, block 11 at selected penalty 0.1 gives a positive
-contrast at both queries, and at penalty 1 a preference for the colour
-mentioned second.
+combinations, block 11 gives a positive contrast at both queries at
+selected penalty 0.1 (two seeds) and a preference for the colour
+mentioned second at penalty 1 (one seed); at block 21 the contrast is
+-1 to +44 at 0.1 and -8 to +18 at 1.
 
 S5b. The second colour token, also a single sender vector, keeps more
 binding than `End` on held-out noun-pair-by-template combinations: 352
@@ -173,11 +174,12 @@ select a higher penalty, so size and penalty are not separated
 
 S6. Exemplars of categories absent from the fit are placed in the
 right category by the receiver through an identity map fitted on 2,048
-outside words: 0.919 to 0.947 across six cells (pooled over five fold
+vocabulary pieces outside the item lists (word fragments and
+non-English words included): 0.919 to 0.947 across six cells (pooled over five fold
 partitions), against 0.967 for the word as text. A map onto the fitted
 categories gives 0.326 to 0.358 (940 to 1,031 of 2,880), against 716
-for no message. The same map class fitted on the 96 training exemplars
-gives 0.517 to 0.549, with fewer targets and rows. The lexicon holds
+for no message. An identity map of the same class, fitted on the 96
+training exemplars onto their own words, gives 0.517 to 0.549, with fewer targets and rows. The lexicon holds
 near words of the test categories; one lexicon draw; no token-table
 baseline. The map is fitted to pass word identity; the receiver does
 the categorising (sections 2j, 2l).
@@ -198,10 +200,11 @@ The description reduced to a bag gives 204 and 212 against 224 and 213
 S8. With the tested concept itself in the fit, but only in its other
 description, the 580 of 656 rows that share no stem with the fit give
 0.388 and 0.391 (block 0, embedding), +0.142 and +0.148 over no
-message (differences are means over concepts). This meets the first
-half of the guide's criterion. It stays below the last content word
-given as text on the same rows (0.445), so it remains consistent with
-transmission of salient words. One site, one sender block, far below
+message (differences are means over concepts). This meets the
+wording of the first criterion of the module's outcome guide (gains
+persisting at zero overlap and across paraphrases). It is below the
+last content word given as text on the same rows (0.445; no interval
+computed), so transmission of salient words is not excluded. One site, one sender block, far below
 the fitted description (section 2m).
 
 ## 4. What the results do not support
@@ -278,8 +281,10 @@ the fitted description (section 2m).
   the same penalty, seeds can score the same maps.
 - Exploratory: no preregistered threshold. The game grids of 2f and 2h
   were set after a grid edge had been seen, the best cell of 2f was
-  picked after the fact, and the accuracy criterion and matched fits
-  of 2o were introduced to answer points left open by 2n.
+  picked after the fact, the accuracy criterion of 2o was adopted
+  after the outer-row curve of 2n had shown more correct answers at
+  low penalties, on the same items, and the matched fits of 2o were
+  introduced to answer a point left open by 2n.
 - Standard errors and intervals cluster by names, pairs or concepts,
   and are not replication uncertainties. No correction over cells.
 - Some quantities are copied from run summaries without recount (in
@@ -294,7 +299,8 @@ the fitted description (section 2m).
   checked by two Claude Opus passes, the corrections of the second
   applied and not re-read. The note records no complete human reading.
   A blind review by another model family (Gemini, no code execution)
-  was done and its findings verified; a second one (Codex) is planned.
+  was done; its findings were checked against the code and the cells,
+  and not all were confirmed; a second one (Codex) is planned.
 
 ## 7. Decisions for the PI
 
@@ -325,5 +331,5 @@ the name game. Framing D1 (cross-family pair), D6 (cross-reading two
 lab notes) and D7 (quantum track) are also still open.
 
 P5. Before anything relies on this: a complete human reading of the
-note, a second outside review (Codex), planned, several of these, or
-none for now?
+note, the planned second outside review (Codex), both, or none for
+now?
