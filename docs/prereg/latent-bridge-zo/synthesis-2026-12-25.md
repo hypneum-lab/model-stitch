@@ -28,13 +28,14 @@ Terms used below:
   sentence; binding: among those, share with the queried object's.
 - `End` source: one sender vector, taken at the `End` token and mapped
   to both colour slots. Second colour token: the same, from that
-  token. - (two-object bridge only) matched fit: both orders in the
-  fit, one order per context, 12 contexts, the size of a one-order
-  fit; half fit: the 6 contexts of one order inside a matched fit.
+  token.
+- (two-object bridge only) matched fit: both orders in the fit, one
+  order per context, 12 contexts, the size of a one-order fit; half
+  fit: the 6 contexts of one order inside a matched fit.
 - bag: the description lower-cased, without punctuation or stop-list
   words, order kept.
 - game mode: penalty chosen on the receiver's log probability of the
-  correct label.
+  correct label (on accuracy in section 2o).
 
 ## 1. What the pilot asked
 
@@ -153,7 +154,10 @@ penalty are not separated (block 21 selects 0.1, block 11 selects 1;
 at test penalty 0.1 binding is above 0.5 at each query at both
 blocks); none is read on noun pairs. That contrast is a count without
 a standard error or test, and the three seeds score the same maps
-there (sections 2n, 2o).
+there (sections 2n, 2o). On held-out noun-pair-by-template
+combinations, block 11 at selected penalty 0.1 gives a positive
+contrast at both queries, and at penalty 1 a preference for the colour
+mentioned second.
 
 S5b. The second colour token, also a single sender vector, keeps more
 binding than `End` on held-out noun-pair-by-template combinations: 352
@@ -172,9 +176,11 @@ right category by the receiver through an identity map fitted on 2,048
 outside words: 0.919 to 0.947 across six cells (pooled over five fold
 partitions), against 0.967 for the word as text. A map onto the fitted
 categories gives 0.326 to 0.358 (940 to 1,031 of 2,880), against 716
-for no message. The lexicon holds near words of the test categories;
-one lexicon draw; no token-table baseline. The map is fitted to pass
-word identity; the receiver does the categorising (sections 2j, 2l).
+for no message. The same map class fitted on the 96 training exemplars
+gives 0.517 to 0.549, with fewer targets and rows. The lexicon holds
+near words of the test categories; one lexicon draw; no token-table
+baseline. The map is fitted to pass word identity; the receiver does
+the categorising (sections 2j, 2l).
 
 S7. For a described word absent from the fit, the gain is weak and
 survives the clean fit, which drops every item sharing a content stem
@@ -192,10 +198,11 @@ The description reduced to a bag gives 204 and 212 against 224 and 213
 S8. With the tested concept itself in the fit, but only in its other
 description, the 580 of 656 rows that share no stem with the fit give
 0.388 and 0.391 (block 0, embedding), +0.142 and +0.148 over no
-message (differences are means over concepts). The note reads this as
-meeting the "across paraphrases" criterion of the module's outcome
-guide, at one site and sender block, far below the fitted description
-(section 2m).
+message (differences are means over concepts). This meets the first
+half of the guide's criterion. It stays below the last content word
+given as text on the same rows (0.445), so it remains consistent with
+transmission of salient words. One site, one sender block, far below
+the fitted description (section 2m).
 
 ## 4. What the results do not support
 
@@ -264,6 +271,9 @@ guide, at one site and sender block, far below the fitted description
 ## 6. Limits that hold for everything above
 
 - One model pair, sharing a tokenizer, on one host; ridge maps only.
+  Apart from the receiver's own grafts, the maps write mostly into the
+  embedding or block 0, so little is known about deeper receiver
+  blocks.
 - Seeds share source states and are not replications. Where fits pick
   the same penalty, seeds can score the same maps.
 - Exploratory: no preregistered threshold. The game grids of 2f and 2h
@@ -282,19 +292,20 @@ guide, at one site and sender block, far below the fitted description
   critic passes (three for 2o, the corrections of the third applied
   and not re-read); this synthesis drafted by Claude Sonnet and
   checked by two Claude Opus passes, the corrections of the second
-  applied and not re-read. The note records no complete human reading,
-  and no review of the readings by another model family.
+  applied and not re-read. The note records no complete human reading.
+  A blind review by another model family (Gemini, no code execution)
+  was done and its findings verified; a second one (Codex) is planned.
 
 ## 7. Decisions for the PI
 
 P1. Composition: which item of part 5, if any, comes next? Options of
-the present code cover a grid below 1e-05, held-out pairs with matched
-fits, held-out pairs under accuracy selection (not in the note's
-list), and swapped donors at equal test penalty (a one-value
-`--game-alphas` grid; not run or tested that way). A lower-rank or
-non-linear map, a sender-side intervention, more matched assignments,
-an 18-context fit and a curve for the second colour token need new
-code. Or none.
+the present code cover swapped donors at equal test penalty on
+held-out templates (a one-value `--game-alphas` grid; not run or
+tested that way), a grid below 1e-05, held-out pairs with matched
+fits, and held-out pairs under accuracy selection (not in the note's
+list). A lower-rank or non-linear map, a sender-side intervention,
+more matched assignments, an 18-context fit and a curve for the second
+colour token need new code. Or none.
 
 P2. Concept and category: which item of part 5, if any? Options of the
 present code cover a second site and sender block, and a lexicon fit
@@ -314,5 +325,5 @@ the name game. Framing D1 (cross-family pair), D6 (cross-reading two
 lab notes) and D7 (quantum track) are also still open.
 
 P5. Before anything relies on this: a complete human reading of the
-note, a review of the readings by another model family, several of
-these, or none for now?
+note, a second outside review (Codex), planned, several of these, or
+none for now?
