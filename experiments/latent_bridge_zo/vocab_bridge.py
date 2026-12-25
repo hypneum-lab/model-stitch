@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field, replace
@@ -46,6 +47,7 @@ class Config:
     device: str = "cuda"
     sender_layers: tuple[int, ...] = (11, 17, 21, 23)
     smoke: bool = False
+    identities: tuple[str, ...] | None = None  # None: the default NAMES.
 
     def validate(self) -> None:
         if self.n_episodes < 2 or self.batch_size < 1:
@@ -53,6 +55,21 @@ class Config:
         for name, values in (("seeds", self.seeds), ("sender layers", self.sender_layers)):
             if not values or min(values) < 0 or len(set(values)) != len(values):
                 raise ValueError(f"Expected distinct nonnegative {name}")
+        if self.identities is not None:
+            check_identities(self.identities)
+
+
+def check_identities(identities: Sequence[str]) -> None:
+    """Require as many names as NAMES, with strict-mask prefixes that do not overlap."""
+    if len(identities) != len(NAMES) or len(set(identities)) != len(identities):
+        raise ValueError(f"Expected exactly {len(NAMES)} distinct identities")
+    if not all(name.isalpha() for name in identities):
+        raise ValueError("Identities must be nonempty alphabetic words")
+    for i, name in enumerate(identities):
+        for other in identities[i + 1 :]:
+            left, right = name.lower()[:3], other.lower()[:3]
+            if left.startswith(right) or right.startswith(left):
+                raise ValueError(f"Identities {name!r} and {other!r} share a strict-mask prefix")
 
 
 @dataclass(frozen=True)
@@ -107,12 +124,15 @@ def carrier_prompt(backend: HFBackend, episode: Episode) -> LocatedPrompt:
 def leading_space_token(tokenizer: Any, word: str) -> dict[str, Any]:
     ids = tokenizer.encode(" " + word, add_special_tokens=False)
     if len(ids) != 1:
-        raise ValueError(f"Expected a single leading-space token for {word!r}: {ids}")
+        pieces = [tokenizer.decode([i]) for i in ids]
+        raise ValueError(
+            f"Expected a single leading-space token for {word!r}: {ids} decoding to {pieces}"
+        )
     return {"token_ids": ids, "single_token": True}
 
 
-def name_tokens(tokenizer: Any) -> dict[str, dict[str, Any]]:
-    return {name: leading_space_token(tokenizer, name) for name in NAMES}
+def name_tokens(tokenizer: Any, names: Sequence[str] = NAMES) -> dict[str, dict[str, Any]]:
+    return {name: leading_space_token(tokenizer, name) for name in names}
 
 
 def rotations(episode: Episode) -> list[Episode]:
@@ -367,12 +387,17 @@ class TabooDiagnostics:
                 self.sums[key] = total
                 self.counts[key] = len(indices)
 
-    def report(self, decoded: dict[int, str], masks: dict[str, dict[str, list[int]]]) -> dict:
+    def report(
+        self,
+        decoded: dict[int, str],
+        masks: dict[str, dict[str, list[int]]],
+        names: Sequence[str] = NAMES,
+    ) -> dict:
         token_ids = torch.tensor(sorted(decoded), dtype=torch.long)
         result = {}
         for variant in TABOO_VARIANTS:
             identities = {}
-            for name in NAMES:
+            for name in names:
                 key = (variant, name)
                 if key not in self.counts:
                     continue
@@ -396,7 +421,7 @@ class TabooDiagnostics:
                 "source_count": count,
                 "mean_open_mass_removed": self.removed_mass[variant] / count,
                 "by_identity": identities,
-                "unobserved_identities": [name for name in NAMES if name not in identities],
+                "unobserved_identities": [name for name in names if name not in identities],
             }
         return result
 
@@ -653,7 +678,10 @@ def model_metadata(backend: HFBackend) -> dict[str, Any]:
 def run_vocab_bridge(config: Config, receiver: HFBackend, sender: HFBackend) -> dict[str, Any]:
     config.validate()
     if max(config.sender_layers) >= len(sender.blocks):
-        raise ValueError("Requested sender block does not exist")
+        raise ValueError(
+            f"Requested sender block does not exist: block {max(config.sender_layers)}, "
+            f"sender has {len(sender.blocks)} blocks"
+        )
     if receiver.tokenizer.get_vocab() != sender.tokenizer.get_vocab():
         raise ValueError("Sender and receiver must share the same token-to-ID vocabulary")
     weight = receiver.model.get_input_embeddings().weight
@@ -664,13 +692,14 @@ def run_vocab_bridge(config: Config, receiver: HFBackend, sender: HFBackend) -> 
     vocab = receiver.tokenizer.get_vocab()
     if not vocab or min(vocab.values()) < 0 or max(vocab.values()) >= len(weight):
         raise ValueError("Tokenizer IDs exceed the receiver embedding vocabulary")
-    names_info = name_tokens(sender.tokenizer)
-    if name_tokens(receiver.tokenizer) != names_info:
+    identities = NAMES if config.identities is None else config.identities
+    names_info = name_tokens(sender.tokenizer, identities)
+    if name_tokens(receiver.tokenizer, identities) != names_info:
         raise ValueError("Sender and receiver leading-space name encodings differ")
     filler_id = leading_space_token(receiver.tokenizer, FILLER)["token_ids"][0]
     decoded = {i: sender.tokenizer.decode([i]) for i in sorted(set(vocab.values()))}
-    masked_ids = {name: taboo_ids(sender.tokenizer, name) for name in NAMES}
-    strict_ids = {name: strict_taboo_ids(decoded, name, masked_ids[name]) for name in NAMES}
+    masked_ids = {name: taboo_ids(sender.tokenizer, name) for name in identities}
+    strict_ids = {name: strict_taboo_ids(decoded, name, masked_ids[name]) for name in identities}
     masks = {"taboo": masked_ids, "taboo_strict": strict_ids}
     receiver_meta, sender_meta = model_metadata(receiver), model_metadata(sender)
     if sender_meta["head_rows"] != len(weight):
@@ -691,13 +720,16 @@ def run_vocab_bridge(config: Config, receiver: HFBackend, sender: HFBackend) -> 
     diagnostic_totals = {
         (site, layer): TabooDiagnostics() for site in SITES for layer in config.sender_layers
     }
+    recorded_config = asdict(config)
+    if config.identities is None:
+        del recorded_config["identities"]
     result: dict[str, Any] = {
         "schema_version": 2,
         "complete": False,
-        "config": asdict(config),
+        "config": recorded_config,
         "models": {"receiver": receiver_meta, "sender": sender_meta},
         "labels": LABELS,
-        "identities": NAMES,
+        "identities": identities,
         "templates": TEMPLATES,
         "sites": SITES,
         "temperatures": TEMPERATURES,
@@ -733,10 +765,34 @@ def run_vocab_bridge(config: Config, receiver: HFBackend, sender: HFBackend) -> 
         "cells": list(cells.values()),
         "control_reuse": "carrier/text controls across all cells; hard-token controls across tau",
     }
+    if config.identities is not None:
+        result["substituted_identities"] = [
+            {"position": i, "default": old, "used": new}
+            for i, (old, new) in enumerate(zip(NAMES, identities, strict=True))
+            if old != new
+        ]
+        result["tokenizer_vocab_sha256"] = hashlib.sha256(
+            json.dumps(sorted(vocab.items())).encode()
+        ).hexdigest()
+        # Same definition as ridge_bridge (the tokenizer.json bytes); not imported
+        # from there, which would be circular.
+        result["tokenizer_sha256"] = {
+            role: hashlib.sha256((Path(path) / "tokenizer.json").read_bytes()).hexdigest()
+            for role, path in (("sender", config.sender), ("receiver", config.receiver))
+        }
+        result["identity_comparison_note"] = (
+            f"Scores are pooled over the {len(identities)} identities and there is no per-row "
+            "output, so a comparison with a run on another identity list cannot be "
+            "restricted to the identities they share."
+        )
     for seed in config.seeds:
         rng = stage_rng(seed, "b")
-        episodes = generate_episodes(config.n_episodes, rng)
-        permutation = derange_targets(episodes, rng).tolist()
+        episodes = generate_episodes(config.n_episodes, rng, identities)
+        # derange_targets orders groups by target string. Derange under the default
+        # names at the same positions, so a substitution cannot change the pairs.
+        permutation = derange_targets(
+            [replace(e, target=NAMES[identities.index(e.target)]) for e in episodes], rng
+        ).tolist()
         names = [episode.target for episode in episodes]
         prompts = [locate_prompt(sender, e.source, e.target, name_position(e)) for e in episodes]
         first_ids = torch.tensor([names_info[name]["token_ids"][0] for name in names])
@@ -841,7 +897,7 @@ def run_vocab_bridge(config: Config, receiver: HFBackend, sender: HFBackend) -> 
                 "site": site,
                 "sender_layer": layer,
                 "tau": DIAGNOSTIC_TAU,
-                "variants": totals.report(decoded, masks),
+                "variants": totals.report(decoded, masks, identities),
             }
             for (site, layer), totals in diagnostic_totals.items()
         ]
@@ -865,6 +921,11 @@ def parse_args(argv: Sequence[str] | None = None) -> Config:
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument(
+        "--identities",
+        nargs="+",
+        help=f"{len(NAMES)} names replacing the default identities, position by position",
+    )
     args = parser.parse_args(argv)
     if args.smoke:
         args.seeds = [0]
@@ -872,6 +933,8 @@ def parse_args(argv: Sequence[str] | None = None) -> Config:
         args.sender_layers = [args.sender_layers[-1]]
     args.seeds = tuple(args.seeds)
     args.sender_layers = tuple(args.sender_layers)
+    if args.identities is not None:
+        args.identities = tuple(args.identities)
     config = Config(**vars(args))
     config.validate()
     return config
