@@ -58,6 +58,7 @@ class Config:
     batch_size: int = 64
     device: str = "cuda"
     smoke: bool = False
+    no_reference: bool = False  # receiver without published End accuracies
 
     def validate(self) -> None:
         twoobj.Config(
@@ -198,6 +199,8 @@ def chance_check(probe):
 def reproduction_check(config, split, layer, name, probe):
     published = PUBLISHED_END.get(layer, {}).get(name)
     differences = []
+    if config.no_reference:
+        differences.append("no published reference for this model")
     if config.n_profiles != 256:
         differences.append("reference uses 256 profiles")
     if config.seeds[0] != 0:
@@ -584,6 +587,12 @@ def measure_seed(receiver, config, seed, profiles, tokens, result, seed_result, 
         banks.append(bank)
     seed_result["baseline"], baseline_scores = twoobj.summarize(baseline, queries, profiles)
     if first_seed:
+        if config.no_reference:
+            # What before_end reads depends on the tokenizer (first row per group).
+            result["before_end_tokens"] = {
+                group: example["sites"]["before_end"]
+                for group, example in result["tokenization_audit"]["original"]["examples"].items()
+            }
         position_probes(banks[0], profiles, config, receiver.device, result["position_probes"])
         reversed_rows = [reverse_query(row) for row in queries[0]]
         _, _, reversed_bank = capture_rows(
@@ -699,15 +708,23 @@ READING_NOTES = (
 def run_controls(config: Config, receiver: twoobj.TwoObjBackend) -> dict[str, Any]:
     config.validate()
     twoobj.require_new_output(config.out)
-    if max(config.layers) >= len(receiver.blocks):
-        raise ValueError("Requested layer outside receiver block range")
+    n_layers = len(receiver.blocks)
+    outside = [layer for layer in config.layers if layer >= n_layers]
+    if outside:
+        raise ValueError(
+            f"Requested layer outside receiver block range: blocks {outside}, "
+            f"receiver has {n_layers} blocks"
+        )
     forwards, rows = planned_forwards(config)
     print(f"Planned forward passes: {forwards} ({rows} individual rows)", flush=True)
     profiles = twoobj.generate_profiles(config.n_profiles)
+    recorded = asdict(config)
+    if not config.no_reference:
+        del recorded["no_reference"]
     result = {
         "schema_version": 1,
         "complete": False,
-        "config": asdict(config),
+        "config": recorded,
         "receiver_revision": config.receiver_rev,
         "receiver": {"n_layers": len(receiver.blocks), **receiver.metadata()},
         "code_sha256": twoobj.code_sha256(),
@@ -735,6 +752,13 @@ def run_controls(config: Config, receiver: twoobj.TwoObjBackend) -> dict[str, An
     def count_forward(_module, _args, kwargs):
         actual[0] += 1
         actual[1] += len(kwargs["input_ids"])
+
+    if config.no_reference:
+        result["reading_notes"] += (
+            " Published End values come from the Qwen2.5-1.5B pilot; `passed` in the "
+            "reproduction check is descriptive here. The before_end site reads the token "
+            "recorded in before_end_tokens, which depends on the tokenizer."
+        )
 
     handle = receiver.model.register_forward_pre_hook(count_forward, with_kwargs=True)
     try:
@@ -790,6 +814,11 @@ def parse_args(argv: Sequence[str] | None = None) -> Config:
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument(
+        "--no-reference",
+        action="store_true",
+        help="Record the published End comparison without blocking (other receivers)",
+    )
     args = vars(parser.parse_args(argv))
     if args["smoke"]:
         args.setdefault("seeds", (0,))
