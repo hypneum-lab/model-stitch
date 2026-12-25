@@ -1,0 +1,4018 @@
+{
+ "tool": "experiments/pair_audit/tokenizer_audit.py",
+ "tool_sha256": "9e4b069c83110a8f3a7da8063f664f930f1b37b7c1c0deb3f0726e1da5c7e2a8",
+ "versions": {
+  "transformers": "5.27.1",
+  "tokenizers": "0.23.3"
+ },
+ "revision_source": "Declared by the caller (--sender-rev, --receiver-rev); not verified against the files. See the file sha256.",
+ "reimplemented": [
+  "Fixed word lists: the per-list counts and the one-token test of the bare End word restate the rule of twoobj.verify_tokens; module verdicts also require the pilot's own functions (module_function_calls)."
+ ],
+ "derived": "'both' counts intersect the per-side results of the pilot functions.",
+ "models": {
+  "sender": {
+   "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+   "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+   "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "tokenizer_config_sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+   "vocab_size": 151665,
+   "pad_token": "<|endoftext|>",
+   "pad_token_id": 151643,
+   "has_chat_template": true
+  },
+  "receiver": {
+   "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+   "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+   "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "tokenizer_config_sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+   "vocab_size": 151665,
+   "pad_token": "<|endoftext|>",
+   "pad_token_id": 151643,
+   "has_chat_template": true
+  }
+ },
+ "vocabularies_equal": true,
+ "tokenizer_json_equal": true,
+ "chat_template_rendering": {
+  "sender": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n{content}<|im_end|>\n<|im_start|>assistant\n",
+  "receiver": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n{content}<|im_end|>\n<|im_start|>assistant\n"
+ },
+ "modules": {
+  "ridge_bridge": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "name_slots_in_context@sender",
+    "name_slots_in_context@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (ridge_bridge.py:1402)",
+    "vocabularies equal (ridge_bridge.py:1404)",
+    "eligible name ids equal (ridge_bridge.py:1407)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": []
+  },
+  "vocab_bridge": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [],
+   "failed_in_context": [],
+   "identity_guards": [
+    "vocabularies equal (vocab_bridge.py:658)",
+    "16 name ids equal (vocab_bridge.py:669)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Name and carrier slots in context.",
+    "Guard: sender head rows equal receiver embedding rows (vocab_bridge.py:677); a model property, not readable from a tokenizer."
+   ]
+  },
+  "twoobj": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "twoobj_slots@receiver",
+    "composition_tail@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": []
+  },
+  "twoobj_controls": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "twoobj_slots@receiver",
+    "before_end@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "End probe reproduction against published accuracies (needs the model)."
+   ]
+  },
+  "compose_bridge": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "compose_slots@sender",
+    "compose_slots@receiver",
+    "composition_tail@sender",
+    "composition_tail@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": []
+  },
+  "concept_bridge described": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "described_slots@sender",
+    "described_slots@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
+    "vocabularies equal (concept_bridge.py:347)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Receiver prescreen (needs the model): item counts here are upper bounds.",
+    "Lexical folds with at least 40 training items (depends on the prescreen).",
+    "Keyword words other than the last content word.",
+    "Question invariance and state capture need the model."
+   ]
+  },
+  "concept_bridge category": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "category_slots@sender",
+    "category_slots@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
+    "vocabularies equal (concept_bridge.py:347)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Question invariance and state capture need the model."
+   ]
+  },
+  "concept_bridge category holdout + lexicon": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "category_slots@sender",
+    "category_slots@receiver",
+    "lexicon_slots@sender",
+    "lexicon_slots@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
+    "vocabularies equal (concept_bridge.py:347)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Question invariance and state capture need the model."
+   ]
+  },
+  "namepos": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "namepos_sites@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Matched source/carrier rows (position checks) and interventions."
+   ]
+  },
+  "dims": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "dims_sites@sender",
+    "dims_sites@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "The 'someone' replacement prompts."
+   ]
+  },
+  "stage0, posctl, anchors": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Their prompts in context."
+   ]
+  }
+ },
+ "module_function_calls": {
+  "twoobj.verify_tokens": {
+   "sender": {
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "passes": true,
+    "error": null
+   }
+  },
+  "compose_bridge.token_ids": {
+   "sender": {
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "passes": true,
+    "error": null
+   }
+  },
+  "vocab_bridge.name_tokens": {
+   "sender": {
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "passes": true,
+    "error": null
+   }
+  }
+ },
+ "types_in_concepts": {
+  "occupation": 40,
+  "animal": 40,
+  "object": 40,
+  "place": 40,
+  "food": 40
+ },
+ "composition_tail_to_end": {
+  "sender": [
+   {
+    "template": 0,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   },
+   {
+    "template": 1,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   },
+   {
+    "template": 2,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   },
+   {
+    "template": 3,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   }
+  ],
+  "receiver": [
+   {
+    "template": 0,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   },
+   {
+    "template": 1,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   },
+   {
+    "template": 2,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   },
+   {
+    "template": 3,
+    "found": true,
+    "distance": 2,
+    "ids": [
+     624,
+     3727
+    ],
+    "pieces": [
+     ".\n",
+     "End"
+    ]
+   }
+  ]
+ },
+ "base_names_read_as_fragments": {
+  "sender": {
+   "namepos": {},
+   "dims": {}
+  },
+  "receiver": {
+   "namepos": {},
+   "dims": {}
+  }
+ },
+ "description_last_word": {
+  "sender": {
+   "descriptions": 400,
+   "last_word_one_token": 362,
+   "exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens",
+     "ids": [
+      8413,
+      724
+     ],
+     "pieces": [
+      " soft",
+      "ens"
+     ]
+    },
+    {
+     "item": "singer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "accompaniment",
+     "ids": [
+      5725,
+      848,
+      3819
+     ],
+     "pieces": [
+      " accom",
+      "pan",
+      "iment"
+     ]
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved",
+     "ids": [
+      6975,
+      8731
+     ],
+     "pieces": [
+      " uns",
+      "olved"
+     ]
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "diners",
+     "ids": [
+      11623,
+      388
+     ],
+     "pieces": [
+      " din",
+      "ers"
+     ]
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand",
+     "ids": [
+      6662,
+      2685
+     ],
+     "pieces": [
+      " grand",
+      "stand"
+     ]
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks",
+     "ids": [
+      1320,
+      4039
+     ],
+     "pieces": [
+      " fl",
+      "anks"
+     ]
+    },
+    {
+     "item": "mole",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "paws",
+     "ids": [
+      281,
+      8635
+     ],
+     "pieces": [
+      " p",
+      "aws"
+     ]
+    },
+    {
+     "item": "camel",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "dunes",
+     "ids": [
+      294,
+      8531
+     ],
+     "pieces": [
+      " d",
+      "unes"
+     ]
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "shorn",
+     "ids": [
+      557,
+      1512
+     ],
+     "pieces": [
+      " sh",
+      "orn"
+     ]
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes",
+     "ids": [
+      19183,
+      2338
+     ],
+     "pieces": [
+      " secre",
+      "tes"
+     ]
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges",
+     "ids": [
+      6069,
+      4188
+     ],
+     "pieces": [
+      " led",
+      "ges"
+     ]
+    },
+    {
+     "item": "squid",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tentacles",
+     "ids": [
+      15632,
+      18209
+     ],
+     "pieces": [
+      " tent",
+      "acles"
+     ]
+    },
+    {
+     "item": "whale",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "basins",
+     "ids": [
+      3046,
+      1330
+     ],
+     "pieces": [
+      " bas",
+      "ins"
+     ]
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates",
+     "ids": [
+      22791,
+      16457
+     ],
+     "pieces": [
+      " nest",
+      "mates"
+     ]
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon",
+     "ids": [
+      21690,
+      9009
+     ],
+     "pieces": [
+      " coc",
+      "oon"
+     ]
+    },
+    {
+     "item": "buffalo",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "grasslands",
+     "ids": [
+      16359,
+      8166
+     ],
+     "pieces": [
+      " grass",
+      "lands"
+     ]
+    },
+    {
+     "item": "snake",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "scents",
+     "ids": [
+      1136,
+      805
+     ],
+     "pieces": [
+      " sc",
+      "ents"
+     ]
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "parka",
+     "ids": [
+      6118,
+      64
+     ],
+     "pieces": [
+      " park",
+      "a"
+     ]
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens",
+     "ids": [
+      10296,
+      724
+     ],
+     "pieces": [
+      " tight",
+      "ens"
+     ]
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime",
+     "ids": [
+      1473,
+      1678
+     ],
+     "pieces": [
+      " show",
+      "time"
+     ]
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill",
+     "ids": [
+      11030,
+      483
+     ],
+     "pieces": [
+      " windows",
+      "ill"
+     ]
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights",
+     "ids": [
+      17726,
+      13826
+     ],
+     "pieces": [
+      " flood",
+      "lights"
+     ]
+    },
+    {
+     "item": "zoo",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "enclosures",
+     "ids": [
+      3209,
+      41206
+     ],
+     "pieces": [
+      " enc",
+      "losures"
+     ]
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers",
+     "ids": [
+      5473,
+      4813
+     ],
+     "pieces": [
+      " court",
+      "iers"
+     ]
+    },
+    {
+     "item": "quarry",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "terraces",
+     "ids": [
+      7170,
+      2434
+     ],
+     "pieces": [
+      " terr",
+      "aces"
+     ]
+    },
+    {
+     "item": "forest",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "upland",
+     "ids": [
+      705,
+      1933
+     ],
+     "pieces": [
+      " up",
+      "land"
+     ]
+    },
+    {
+     "item": "swamp",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "trunks",
+     "ids": [
+      489,
+      15296
+     ],
+     "pieces": [
+      " tr",
+      "unks"
+     ]
+    },
+    {
+     "item": "tunnel",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "hillside",
+     "ids": [
+      23946,
+      2929
+     ],
+     "pieces": [
+      " hill",
+      "side"
+     ]
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty",
+     "ids": [
+      39612,
+      88
+     ],
+     "pieces": [
+      " crust",
+      "y"
+     ]
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries",
+     "ids": [
+      2847,
+      4019
+     ],
+     "pieces": [
+      " cur",
+      "ries"
+     ]
+    },
+    {
+     "item": "bacon",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cools",
+     "ids": [
+      1062,
+      3069
+     ],
+     "pieces": [
+      " co",
+      "ols"
+     ]
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind",
+     "ids": [
+      435,
+      484
+     ],
+     "pieces": [
+      " r",
+      "ind"
+     ]
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded",
+     "ids": [
+      13853,
+      14255
+     ],
+     "pieces": [
+      " kne",
+      "aded"
+     ]
+    },
+    {
+     "item": "candy",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "cools",
+     "ids": [
+      1062,
+      3069
+     ],
+     "pieces": [
+      " co",
+      "ols"
+     ]
+    },
+    {
+     "item": "broccoli",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "steaming",
+     "ids": [
+      4087,
+      6469
+     ],
+     "pieces": [
+      " ste",
+      "aming"
+     ]
+    },
+    {
+     "item": "jam",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "sweetener",
+     "ids": [
+      10226,
+      798
+     ],
+     "pieces": [
+      " sweet",
+      "ener"
+     ]
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched",
+     "ids": [
+      1501,
+      276,
+      2397
+     ],
+     "pieces": [
+      " bl",
+      "an",
+      "ched"
+     ]
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates",
+     "ids": [
+      1062,
+      351,
+      23156
+     ],
+     "pieces": [
+      " co",
+      "ag",
+      "ulates"
+     ]
+    }
+   ],
+   "exceptions_among_items_used_by_pair": 38,
+   "last_content_word_one_token": 361,
+   "content_word_exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens"
+    },
+    {
+     "item": "singer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "accompaniment"
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved"
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "diners"
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand"
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks"
+    },
+    {
+     "item": "mole",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "paws"
+    },
+    {
+     "item": "camel",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "dunes"
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "shorn"
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes"
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges"
+    },
+    {
+     "item": "squid",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tentacles"
+    },
+    {
+     "item": "whale",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "basins"
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates"
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon"
+    },
+    {
+     "item": "buffalo",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "grasslands"
+    },
+    {
+     "item": "snake",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "scents"
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "parka"
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens"
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime"
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill"
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights"
+    },
+    {
+     "item": "zoo",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "enclosures"
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers"
+    },
+    {
+     "item": "quarry",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "terraces"
+    },
+    {
+     "item": "forest",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "upland"
+    },
+    {
+     "item": "swamp",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "trunks"
+    },
+    {
+     "item": "tunnel",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "hillside"
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty"
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries"
+    },
+    {
+     "item": "bacon",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cools"
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind"
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded"
+    },
+    {
+     "item": "candy",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "cools"
+    },
+    {
+     "item": "pie",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "thanksgiving"
+    },
+    {
+     "item": "broccoli",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "steaming"
+    },
+    {
+     "item": "jam",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "sweetener"
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched"
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates"
+    }
+   ]
+  },
+  "receiver": {
+   "descriptions": 400,
+   "last_word_one_token": 362,
+   "exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens",
+     "ids": [
+      8413,
+      724
+     ],
+     "pieces": [
+      " soft",
+      "ens"
+     ]
+    },
+    {
+     "item": "singer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "accompaniment",
+     "ids": [
+      5725,
+      848,
+      3819
+     ],
+     "pieces": [
+      " accom",
+      "pan",
+      "iment"
+     ]
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved",
+     "ids": [
+      6975,
+      8731
+     ],
+     "pieces": [
+      " uns",
+      "olved"
+     ]
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "diners",
+     "ids": [
+      11623,
+      388
+     ],
+     "pieces": [
+      " din",
+      "ers"
+     ]
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand",
+     "ids": [
+      6662,
+      2685
+     ],
+     "pieces": [
+      " grand",
+      "stand"
+     ]
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks",
+     "ids": [
+      1320,
+      4039
+     ],
+     "pieces": [
+      " fl",
+      "anks"
+     ]
+    },
+    {
+     "item": "mole",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "paws",
+     "ids": [
+      281,
+      8635
+     ],
+     "pieces": [
+      " p",
+      "aws"
+     ]
+    },
+    {
+     "item": "camel",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "dunes",
+     "ids": [
+      294,
+      8531
+     ],
+     "pieces": [
+      " d",
+      "unes"
+     ]
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "shorn",
+     "ids": [
+      557,
+      1512
+     ],
+     "pieces": [
+      " sh",
+      "orn"
+     ]
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes",
+     "ids": [
+      19183,
+      2338
+     ],
+     "pieces": [
+      " secre",
+      "tes"
+     ]
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges",
+     "ids": [
+      6069,
+      4188
+     ],
+     "pieces": [
+      " led",
+      "ges"
+     ]
+    },
+    {
+     "item": "squid",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tentacles",
+     "ids": [
+      15632,
+      18209
+     ],
+     "pieces": [
+      " tent",
+      "acles"
+     ]
+    },
+    {
+     "item": "whale",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "basins",
+     "ids": [
+      3046,
+      1330
+     ],
+     "pieces": [
+      " bas",
+      "ins"
+     ]
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates",
+     "ids": [
+      22791,
+      16457
+     ],
+     "pieces": [
+      " nest",
+      "mates"
+     ]
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon",
+     "ids": [
+      21690,
+      9009
+     ],
+     "pieces": [
+      " coc",
+      "oon"
+     ]
+    },
+    {
+     "item": "buffalo",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "grasslands",
+     "ids": [
+      16359,
+      8166
+     ],
+     "pieces": [
+      " grass",
+      "lands"
+     ]
+    },
+    {
+     "item": "snake",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "scents",
+     "ids": [
+      1136,
+      805
+     ],
+     "pieces": [
+      " sc",
+      "ents"
+     ]
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "parka",
+     "ids": [
+      6118,
+      64
+     ],
+     "pieces": [
+      " park",
+      "a"
+     ]
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens",
+     "ids": [
+      10296,
+      724
+     ],
+     "pieces": [
+      " tight",
+      "ens"
+     ]
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime",
+     "ids": [
+      1473,
+      1678
+     ],
+     "pieces": [
+      " show",
+      "time"
+     ]
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill",
+     "ids": [
+      11030,
+      483
+     ],
+     "pieces": [
+      " windows",
+      "ill"
+     ]
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights",
+     "ids": [
+      17726,
+      13826
+     ],
+     "pieces": [
+      " flood",
+      "lights"
+     ]
+    },
+    {
+     "item": "zoo",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "enclosures",
+     "ids": [
+      3209,
+      41206
+     ],
+     "pieces": [
+      " enc",
+      "losures"
+     ]
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers",
+     "ids": [
+      5473,
+      4813
+     ],
+     "pieces": [
+      " court",
+      "iers"
+     ]
+    },
+    {
+     "item": "quarry",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "terraces",
+     "ids": [
+      7170,
+      2434
+     ],
+     "pieces": [
+      " terr",
+      "aces"
+     ]
+    },
+    {
+     "item": "forest",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "upland",
+     "ids": [
+      705,
+      1933
+     ],
+     "pieces": [
+      " up",
+      "land"
+     ]
+    },
+    {
+     "item": "swamp",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "trunks",
+     "ids": [
+      489,
+      15296
+     ],
+     "pieces": [
+      " tr",
+      "unks"
+     ]
+    },
+    {
+     "item": "tunnel",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "hillside",
+     "ids": [
+      23946,
+      2929
+     ],
+     "pieces": [
+      " hill",
+      "side"
+     ]
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty",
+     "ids": [
+      39612,
+      88
+     ],
+     "pieces": [
+      " crust",
+      "y"
+     ]
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries",
+     "ids": [
+      2847,
+      4019
+     ],
+     "pieces": [
+      " cur",
+      "ries"
+     ]
+    },
+    {
+     "item": "bacon",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cools",
+     "ids": [
+      1062,
+      3069
+     ],
+     "pieces": [
+      " co",
+      "ols"
+     ]
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind",
+     "ids": [
+      435,
+      484
+     ],
+     "pieces": [
+      " r",
+      "ind"
+     ]
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded",
+     "ids": [
+      13853,
+      14255
+     ],
+     "pieces": [
+      " kne",
+      "aded"
+     ]
+    },
+    {
+     "item": "candy",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "cools",
+     "ids": [
+      1062,
+      3069
+     ],
+     "pieces": [
+      " co",
+      "ols"
+     ]
+    },
+    {
+     "item": "broccoli",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "steaming",
+     "ids": [
+      4087,
+      6469
+     ],
+     "pieces": [
+      " ste",
+      "aming"
+     ]
+    },
+    {
+     "item": "jam",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "sweetener",
+     "ids": [
+      10226,
+      798
+     ],
+     "pieces": [
+      " sweet",
+      "ener"
+     ]
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched",
+     "ids": [
+      1501,
+      276,
+      2397
+     ],
+     "pieces": [
+      " bl",
+      "an",
+      "ched"
+     ]
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates",
+     "ids": [
+      1062,
+      351,
+      23156
+     ],
+     "pieces": [
+      " co",
+      "ag",
+      "ulates"
+     ]
+    }
+   ],
+   "exceptions_among_items_used_by_pair": 38,
+   "last_content_word_one_token": 361,
+   "content_word_exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens"
+    },
+    {
+     "item": "singer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "accompaniment"
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved"
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "diners"
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand"
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks"
+    },
+    {
+     "item": "mole",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "paws"
+    },
+    {
+     "item": "camel",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "dunes"
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "shorn"
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes"
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges"
+    },
+    {
+     "item": "squid",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tentacles"
+    },
+    {
+     "item": "whale",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "basins"
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates"
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon"
+    },
+    {
+     "item": "buffalo",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "grasslands"
+    },
+    {
+     "item": "snake",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "scents"
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "parka"
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens"
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime"
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill"
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights"
+    },
+    {
+     "item": "zoo",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "enclosures"
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers"
+    },
+    {
+     "item": "quarry",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "terraces"
+    },
+    {
+     "item": "forest",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "upland"
+    },
+    {
+     "item": "swamp",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "trunks"
+    },
+    {
+     "item": "tunnel",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "hillside"
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty"
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries"
+    },
+    {
+     "item": "bacon",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cools"
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind"
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded"
+    },
+    {
+     "item": "candy",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "cools"
+    },
+    {
+     "item": "pie",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "thanksgiving"
+    },
+    {
+     "item": "broccoli",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "steaming"
+    },
+    {
+     "item": "jam",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "sweetener"
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched"
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates"
+    }
+   ]
+  }
+ },
+ "intersection_lexicon_slots": {},
+ "holdout_against_reference": null,
+ "context_checks": {
+  "name_slots_in_context": {
+   "sender": {
+    "checked": 6864,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 6864,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "described_slots": {
+   "sender": {
+    "checked": 9600,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 14400,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "category_slots": {
+   "sender": {
+    "checked": 1728,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 5184,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "lexicon_slots": {
+   "sender": {
+    "checked": 24576,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 24576,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "twoobj_slots": {
+   "receiver": {
+    "checked": 40,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "before_end": {
+   "sender": {
+    "checked": 40,
+    "failed": 0,
+    "failures": [],
+    "passes": true,
+    "before_end_tokens": {
+     ".\n": 2560
+    }
+   },
+   "receiver": {
+    "checked": 40,
+    "failed": 0,
+    "failures": [],
+    "passes": true,
+    "before_end_tokens": {
+     ".\n": 2560
+    }
+   }
+  },
+  "compose_slots": {
+   "sender": {
+    "checked": 150,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 150,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "composition_tail": {
+   "sender": {
+    "checked": 4,
+    "passes": true
+   },
+   "receiver": {
+    "checked": 4,
+    "passes": true
+   }
+  },
+  "namepos_sites": {
+   "sender": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "dims_sites": {
+   "sender": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  }
+ },
+ "lists": {
+  "names16": {
+   "n_candidates": 16,
+   "minimum": 16,
+   "minimum_source": "vocab_bridge.py:115",
+   "sender": {
+    "admissible": 16,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 16,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 16,
+    "rejected": [],
+    "passes": true
+   },
+   "replacement_candidates_both": [
+    "Adam",
+    "Adrian",
+    "Alan",
+    "Albert",
+    "Alex",
+    "Amanda",
+    "Amy",
+    "Andrew",
+    "Angela",
+    "Anna",
+    "Anthony",
+    "Arthur",
+    "Ashley",
+    "Barbara",
+    "Benjamin",
+    "Betty",
+    "Brenda",
+    "Brian",
+    "Bruce",
+    "Caleb",
+    "Carl",
+    "Catherine",
+    "Charles",
+    "Charlotte",
+    "Chloe",
+    "Christian",
+    "Christopher",
+    "Claire",
+    "Clara",
+    "Daniel",
+    "Deborah",
+    "Dennis",
+    "Diana",
+    "Donald",
+    "Dorothy",
+    "Douglas",
+    "Dylan",
+    "Edward",
+    "Eleanor",
+    "Elizabeth",
+    "Ella",
+    "Emily",
+    "Eric",
+    "Ethan",
+    "Eva",
+    "Evelyn",
+    "Fiona",
+    "Gabriel",
+    "Gary",
+    "George",
+    "Gloria",
+    "Hannah",
+    "Harold",
+    "Harry",
+    "Helen",
+    "Holly",
+    "Isaac",
+    "Isabel",
+    "Jacob",
+    "James",
+    "Jane",
+    "Jason",
+    "Jennifer",
+    "Jessica",
+    "Joan",
+    "John",
+    "Jonathan",
+    "Joseph",
+    "Joyce",
+    "Julia",
+    "Julie",
+    "Justin",
+    "Karen",
+    "Katherine",
+    "Keith",
+    "Kevin",
+    "Laura",
+    "Lauren",
+    "Lawrence",
+    "Leah",
+    "Leo",
+    "Linda",
+    "Lisa",
+    "Louis",
+    "Lucas",
+    "Lucy",
+    "Margaret",
+    "Mark",
+    "Martha",
+    "Martin",
+    "Mary",
+    "Matthew",
+    "Megan",
+    "Michael",
+    "Michelle",
+    "Nancy",
+    "Natalie",
+    "Nathan",
+    "Nicholas",
+    "Nicole",
+    "Oscar",
+    "Pamela",
+    "Patricia",
+    "Peter",
+    "Philip",
+    "Rachel",
+    "Rebecca",
+    "Richard",
+    "Robert",
+    "Rose",
+    "Ruth",
+    "Ryan",
+    "Samuel",
+    "Sandra",
+    "Sarah",
+    "Scott",
+    "Simon",
+    "Sophia",
+    "Stephen",
+    "Susan",
+    "Thomas",
+    "Timothy",
+    "Victoria",
+    "Violet",
+    "Walter",
+    "William",
+    "Zoe"
+   ]
+  },
+  "candidate_names": {
+   "n_candidates": 145,
+   "minimum": 64,
+   "minimum_source": "ridge_bridge.py:169 (MIN_NAMES, ridge_bridge.py)",
+   "sender": {
+    "admissible": 143,
+    "rejected": [
+     {
+      "item": "Abigail",
+      "reason": "several tokens",
+      "ids": [
+       3680,
+       84206
+      ],
+      "pieces": [
+       " Ab",
+       "igail"
+      ]
+     },
+     {
+      "item": "Janet",
+      "reason": "prefix, decode or id conflict",
+      "ids": [
+       53665
+      ],
+      "pieces": [
+       " Janet"
+      ]
+     }
+    ],
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "admissible": 143,
+    "rejected": [
+     {
+      "item": "Abigail",
+      "reason": "several tokens",
+      "ids": [
+       3680,
+       84206
+      ],
+      "pieces": [
+       " Ab",
+       "igail"
+      ]
+     },
+     {
+      "item": "Janet",
+      "reason": "prefix, decode or id conflict",
+      "ids": [
+       53665
+      ],
+      "pieces": [
+       " Janet"
+      ]
+     }
+    ],
+    "passes": true,
+    "error": null
+   },
+   "both": {
+    "admissible": 143,
+    "names": [
+     "Alice",
+     "Bob",
+     "Carol",
+     "David",
+     "Emma",
+     "Frank",
+     "Grace",
+     "Henry",
+     "Irene",
+     "Jack",
+     "Kate",
+     "Liam",
+     "Maria",
+     "Noah",
+     "Olivia",
+     "Paul",
+     "Adam",
+     "Adrian",
+     "Alan",
+     "Albert",
+     "Alex",
+     "Amanda",
+     "Amy",
+     "Andrew",
+     "Angela",
+     "Anna",
+     "Anthony",
+     "Arthur",
+     "Ashley",
+     "Barbara",
+     "Benjamin",
+     "Betty",
+     "Brenda",
+     "Brian",
+     "Bruce",
+     "Caleb",
+     "Carl",
+     "Catherine",
+     "Charles",
+     "Charlotte",
+     "Chloe",
+     "Christian",
+     "Christopher",
+     "Claire",
+     "Clara",
+     "Daniel",
+     "Deborah",
+     "Dennis",
+     "Diana",
+     "Donald",
+     "Dorothy",
+     "Douglas",
+     "Dylan",
+     "Edward",
+     "Eleanor",
+     "Elizabeth",
+     "Ella",
+     "Emily",
+     "Eric",
+     "Ethan",
+     "Eva",
+     "Evelyn",
+     "Fiona",
+     "Gabriel",
+     "Gary",
+     "George",
+     "Gloria",
+     "Hannah",
+     "Harold",
+     "Harry",
+     "Helen",
+     "Holly",
+     "Isaac",
+     "Isabel",
+     "Jacob",
+     "James",
+     "Jane",
+     "Jason",
+     "Jennifer",
+     "Jessica",
+     "Joan",
+     "John",
+     "Jonathan",
+     "Joseph",
+     "Joyce",
+     "Julia",
+     "Julie",
+     "Justin",
+     "Karen",
+     "Katherine",
+     "Keith",
+     "Kevin",
+     "Laura",
+     "Lauren",
+     "Lawrence",
+     "Leah",
+     "Leo",
+     "Linda",
+     "Lisa",
+     "Louis",
+     "Lucas",
+     "Lucy",
+     "Margaret",
+     "Mark",
+     "Martha",
+     "Martin",
+     "Mary",
+     "Matthew",
+     "Megan",
+     "Michael",
+     "Michelle",
+     "Nancy",
+     "Natalie",
+     "Nathan",
+     "Nicholas",
+     "Nicole",
+     "Oscar",
+     "Pamela",
+     "Patricia",
+     "Peter",
+     "Philip",
+     "Rachel",
+     "Rebecca",
+     "Richard",
+     "Robert",
+     "Rose",
+     "Ruth",
+     "Ryan",
+     "Samuel",
+     "Sandra",
+     "Sarah",
+     "Scott",
+     "Simon",
+     "Sophia",
+     "Stephen",
+     "Susan",
+     "Thomas",
+     "Timothy",
+     "Victoria",
+     "Violet",
+     "Walter",
+     "William",
+     "Zoe"
+    ],
+    "passes": true,
+    "error": null
+   }
+  },
+  "colours_twoobj": {
+   "n_candidates": 4,
+   "minimum": 4,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 4,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 4,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 4,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "colours_compose": {
+   "n_candidates": 6,
+   "minimum": 6,
+   "minimum_source": "compose_bridge.py:581",
+   "sender": {
+    "admissible": 6,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 6,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 6,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "objects": {
+   "n_candidates": 8,
+   "minimum": 8,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 8,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 8,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 8,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "end": {
+   "n_candidates": 1,
+   "minimum": 1,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 1,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "unknown": {
+   "n_candidates": 1,
+   "minimum": 1,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 1,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "someone": {
+   "n_candidates": 1,
+   "minimum": 1,
+   "minimum_source": "vocab_bridge.py:670",
+   "sender": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 1,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "labels": {
+   "n_candidates": 4,
+   "minimum": 4,
+   "minimum_source": "hf_backend.py:34, hf_backend.py:81",
+   "sender": {
+    "items": {
+     "A": {
+      "alone": {
+       "ids": [
+        32
+       ],
+       "pieces": [
+        "A"
+       ]
+      },
+      "appended_in_context": [
+       32
+      ]
+     },
+     "B": {
+      "alone": {
+       "ids": [
+        33
+       ],
+       "pieces": [
+        "B"
+       ]
+      },
+      "appended_in_context": [
+       33
+      ]
+     },
+     "C": {
+      "alone": {
+       "ids": [
+        34
+       ],
+       "pieces": [
+        "C"
+       ]
+      },
+      "appended_in_context": [
+       34
+      ]
+     },
+     "D": {
+      "alone": {
+       "ids": [
+        35
+       ],
+       "pieces": [
+        "D"
+       ]
+      },
+      "appended_in_context": [
+       35
+      ]
+     }
+    },
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "items": {
+     "A": {
+      "alone": {
+       "ids": [
+        32
+       ],
+       "pieces": [
+        "A"
+       ]
+      },
+      "appended_in_context": [
+       32
+      ]
+     },
+     "B": {
+      "alone": {
+       "ids": [
+        33
+       ],
+       "pieces": [
+        "B"
+       ]
+      },
+      "appended_in_context": [
+       33
+      ]
+     },
+     "C": {
+      "alone": {
+       "ids": [
+        34
+       ],
+       "pieces": [
+        "C"
+       ]
+      },
+      "appended_in_context": [
+       34
+      ]
+     },
+     "D": {
+      "alone": {
+       "ids": [
+        35
+       ],
+       "pieces": [
+        "D"
+       ]
+      },
+      "appended_in_context": [
+       35
+      ]
+     }
+    },
+    "passes": true,
+    "error": null
+   },
+   "both": {
+    "passes": true
+   }
+  },
+  "concepts_described": {
+   "n_candidates": 200,
+   "minimum": {
+    "items": 96,
+    "per_type": 16
+   },
+   "minimum_source": "concept_bridge.py:325, concept_bridge.py:341",
+   "note": "Upper bound: the receiver prescreen needs the model and re-checks.",
+   "sender": {
+    "admissible": 200,
+    "eligible_by_type": {
+     "occupation": 40,
+     "animal": 40,
+     "object": 40,
+     "place": 40,
+     "food": 40
+    },
+    "rejected": [],
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "admissible": 200,
+    "eligible_by_type": {
+     "occupation": 40,
+     "animal": 40,
+     "object": 40,
+     "place": 40,
+     "food": 40
+    },
+    "rejected": [],
+    "passes": true,
+    "error": null
+   },
+   "both": {
+    "admissible": 200,
+    "eligible_by_type": {
+     "occupation": 40,
+     "animal": 40,
+     "object": 40,
+     "place": 40,
+     "food": 40
+    },
+    "rejected": [],
+    "passes": true,
+    "error": null,
+    "used_by_module": {
+     "before_screen": 200,
+     "by_type": {
+      "occupation": [
+       "mechanic",
+       "dentist",
+       "pilot",
+       "baker",
+       "plumber",
+       "nurse",
+       "judge",
+       "lawyer",
+       "tailor",
+       "barber",
+       "soldier",
+       "sailor",
+       "farmer",
+       "miner",
+       "actor",
+       "singer",
+       "dancer",
+       "author",
+       "poet",
+       "editor",
+       "reporter",
+       "photographer",
+       "architect",
+       "astronaut",
+       "banker",
+       "surgeon",
+       "pharmacist",
+       "nun",
+       "teacher",
+       "pope",
+       "referee",
+       "guard",
+       "detective",
+       "cashier",
+       "waiter",
+       "chef",
+       "butcher",
+       "courier",
+       "clown",
+       "magician"
+      ],
+      "animal": [
+       "horse",
+       "crab",
+       "elephant",
+       "monkey",
+       "seal",
+       "lion",
+       "tiger",
+       "leopard",
+       "mole",
+       "wolf",
+       "fox",
+       "mouse",
+       "panda",
+       "lobster",
+       "spider",
+       "camel",
+       "llama",
+       "slug",
+       "goat",
+       "sheep",
+       "pig",
+       "cow",
+       "deer",
+       "bee",
+       "rabbit",
+       "squirrel",
+       "shark",
+       "squid",
+       "lizard",
+       "whale",
+       "dolphin",
+       "worm",
+       "ant",
+       "moth",
+       "flea",
+       "salmon",
+       "buffalo",
+       "turtle",
+       "frog",
+       "snake"
+      ],
+      "object": [
+       "hammer",
+       "bucket",
+       "drill",
+       "wrench",
+       "kettle",
+       "pencil",
+       "needle",
+       "zipper",
+       "mop",
+       "rake",
+       "shovel",
+       "ladder",
+       "anchor",
+       "compass",
+       "clock",
+       "mirror",
+       "comb",
+       "razor",
+       "towel",
+       "pillow",
+       "blanket",
+       "curtain",
+       "umbrella",
+       "wallet",
+       "suitcase",
+       "envelope",
+       "stamp",
+       "candle",
+       "lantern",
+       "battery",
+       "magnet",
+       "bell",
+       "whistle",
+       "balloon",
+       "spoon",
+       "helmet",
+       "glove",
+       "vase",
+       "belt",
+       "button"
+      ],
+      "place": [
+       "library",
+       "hospital",
+       "school",
+       "museum",
+       "theater",
+       "cinema",
+       "stadium",
+       "airport",
+       "station",
+       "harbor",
+       "factory",
+       "warehouse",
+       "zoo",
+       "barn",
+       "hotel",
+       "prison",
+       "castle",
+       "palace",
+       "temple",
+       "church",
+       "mosque",
+       "monastery",
+       "quarry",
+       "garage",
+       "embassy",
+       "forest",
+       "desert",
+       "island",
+       "beach",
+       "cave",
+       "valley",
+       "canyon",
+       "mountain",
+       "volcano",
+       "glacier",
+       "oasis",
+       "swamp",
+       "tunnel",
+       "bridge",
+       "cemetery"
+      ],
+      "food": [
+       "bread",
+       "rice",
+       "pasta",
+       "pizza",
+       "soup",
+       "salad",
+       "sandwich",
+       "burger",
+       "sausage",
+       "steak",
+       "bacon",
+       "garlic",
+       "cheese",
+       "butter",
+       "yogurt",
+       "cream",
+       "honey",
+       "sugar",
+       "salt",
+       "flour",
+       "ginger",
+       "cereal",
+       "popcorn",
+       "chocolate",
+       "candy",
+       "cookie",
+       "cake",
+       "pie",
+       "carrot",
+       "cabbage",
+       "mushroom",
+       "broccoli",
+       "pickle",
+       "jam",
+       "mustard",
+       "peanut",
+       "almond",
+       "pudding",
+       "tofu",
+       "sushi"
+      ]
+     }
+    },
+    "matches_two_backend_token_filter": true
+   }
+  },
+  "categories": {
+   "n_candidates": 280,
+   "minimum": {
+    "categories": 10,
+    "exemplars_per_category": 10
+   },
+   "minimum_source": "concept_bridge.py:328, concept_bridge.py:341",
+   "sender": {
+    "admissible": 274,
+    "eligible_by_type": {
+     "bird": 20,
+     "fruit": 20,
+     "vehicle": 20,
+     "garment": 20,
+     "sport": 20,
+     "number": 18,
+     "furniture": 19,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 20,
+     "shape": 20,
+     "fabric": 19
+    },
+    "rejected": [
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        5779
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        52374
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        51571
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        14549
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        36038
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        70304
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        23522
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        13055
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "receiver": {
+    "admissible": 274,
+    "eligible_by_type": {
+     "bird": 20,
+     "fruit": 20,
+     "vehicle": 20,
+     "garment": 20,
+     "sport": 20,
+     "number": 18,
+     "furniture": 19,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 20,
+     "shape": 20,
+     "fabric": 19
+    },
+    "rejected": [
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        5779
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        52374
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        51571
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        14549
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        36038
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        70304
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        23522
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        13055
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "both": {
+    "admissible": 274,
+    "eligible_by_type": {
+     "bird": 20,
+     "fruit": 20,
+     "vehicle": 20,
+     "garment": 20,
+     "sport": 20,
+     "number": 18,
+     "furniture": 19,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 20,
+     "shape": 20,
+     "fabric": 19
+    },
+    "rejected": [
+     "ten",
+     "sixty",
+     "vanity",
+     "brass",
+     "titanium",
+     "cotton"
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14,
+    "used_by_module": {
+     "before_screen": 144,
+     "by_type": {
+      "bird": [
+       "duck",
+       "eagle",
+       "pigeon",
+       "crow",
+       "goose",
+       "chicken",
+       "turkey",
+       "hawk",
+       "dove",
+       "robin",
+       "owl",
+       "hen"
+      ],
+      "fruit": [
+       "apple",
+       "banana",
+       "strawberry",
+       "grape",
+       "lemon",
+       "peach",
+       "pear",
+       "cherry",
+       "mango",
+       "plum",
+       "pineapple",
+       "coconut"
+      ],
+      "vehicle": [
+       "bus",
+       "truck",
+       "taxi",
+       "bicycle",
+       "van",
+       "tractor",
+       "ambulance",
+       "motorcycle",
+       "scooter",
+       "tram",
+       "wagon",
+       "jeep"
+      ],
+      "garment": [
+       "coat",
+       "jacket",
+       "dress",
+       "skirt",
+       "sweater",
+       "jeans",
+       "trousers",
+       "scarf",
+       "vest",
+       "blouse",
+       "gown",
+       "cloak"
+      ],
+      "sport": [
+       "football",
+       "soccer",
+       "tennis",
+       "basketball",
+       "hockey",
+       "baseball",
+       "golf",
+       "rugby",
+       "volleyball",
+       "boxing",
+       "swimming",
+       "skiing"
+      ],
+      "number": [
+       "seven",
+       "eight",
+       "five",
+       "six",
+       "four",
+       "three",
+       "twelve",
+       "nine",
+       "eleven",
+       "fifteen",
+       "twenty",
+       "fifty"
+      ],
+      "furniture": [
+       "chair",
+       "sofa",
+       "desk",
+       "table",
+       "bed",
+       "couch",
+       "cabinet",
+       "shelf",
+       "bench",
+       "stool",
+       "cupboard",
+       "wardrobe"
+      ],
+      "metal": [
+       "gold",
+       "silver",
+       "copper",
+       "iron",
+       "aluminum",
+       "steel",
+       "zinc",
+       "nickel",
+       "platinum",
+       "manganese",
+       "chromium",
+       "magnesium"
+      ],
+      "emotion": [
+       "joy",
+       "fear",
+       "anger",
+       "sadness",
+       "love",
+       "grief",
+       "shame",
+       "pride",
+       "disgust",
+       "envy",
+       "delight",
+       "jealousy"
+      ],
+      "discipline": [
+       "physics",
+       "chemistry",
+       "biology",
+       "mathematics",
+       "economics",
+       "history",
+       "psychology",
+       "sociology",
+       "philosophy",
+       "astronomy",
+       "geography",
+       "engineering"
+      ],
+      "disease": [
+       "diabetes",
+       "cancer",
+       "asthma",
+       "malaria",
+       "arthritis",
+       "influenza",
+       "tuberculosis",
+       "pneumonia",
+       "hepatitis",
+       "measles",
+       "dementia",
+       "epilepsy"
+      ],
+      "beverage": [
+       "coffee",
+       "tea",
+       "beer",
+       "wine",
+       "soda",
+       "espresso",
+       "cider",
+       "vodka",
+       "rum",
+       "whiskey",
+       "gin",
+       "cola"
+      ]
+     }
+    },
+    "matches_two_backend_token_filter": true
+   }
+  },
+  "categories_holdout": {
+   "n_candidates": 280,
+   "minimum": {
+    "categories": 12,
+    "exemplars_per_category": 10
+   },
+   "minimum_source": "concept_bridge.py:327, concept_bridge.py:341",
+   "exact_categories_in_split": {
+    "value": 12,
+    "source": "concept_bridge.py:492"
+   },
+   "sender": {
+    "admissible": 274,
+    "eligible_by_type": {
+     "bird": 20,
+     "fruit": 20,
+     "vehicle": 20,
+     "garment": 20,
+     "sport": 20,
+     "number": 18,
+     "furniture": 19,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 20,
+     "shape": 20,
+     "fabric": 19
+    },
+    "rejected": [
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        5779
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        52374
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        51571
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        14549
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        36038
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        70304
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        23522
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        13055
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "receiver": {
+    "admissible": 274,
+    "eligible_by_type": {
+     "bird": 20,
+     "fruit": 20,
+     "vehicle": 20,
+     "garment": 20,
+     "sport": 20,
+     "number": 18,
+     "furniture": 19,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 20,
+     "shape": 20,
+     "fabric": 19
+    },
+    "rejected": [
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        5779
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        52374
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1372
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        51571
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        14549
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        36038
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        70304
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9317
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        23522
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        13055
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "both": {
+    "admissible": 274,
+    "eligible_by_type": {
+     "bird": 20,
+     "fruit": 20,
+     "vehicle": 20,
+     "garment": 20,
+     "sport": 20,
+     "number": 18,
+     "furniture": 19,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 20,
+     "shape": 20,
+     "fabric": 19
+    },
+    "rejected": [
+     "ten",
+     "sixty",
+     "vanity",
+     "brass",
+     "titanium",
+     "cotton"
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14,
+    "used_by_module": {
+     "before_screen": 144,
+     "by_type": {
+      "bird": [
+       "duck",
+       "eagle",
+       "pigeon",
+       "crow",
+       "goose",
+       "chicken",
+       "turkey",
+       "hawk",
+       "dove",
+       "robin",
+       "owl",
+       "hen"
+      ],
+      "fruit": [
+       "apple",
+       "banana",
+       "strawberry",
+       "grape",
+       "lemon",
+       "peach",
+       "pear",
+       "cherry",
+       "mango",
+       "plum",
+       "pineapple",
+       "coconut"
+      ],
+      "vehicle": [
+       "bus",
+       "truck",
+       "taxi",
+       "bicycle",
+       "van",
+       "tractor",
+       "ambulance",
+       "motorcycle",
+       "scooter",
+       "tram",
+       "wagon",
+       "jeep"
+      ],
+      "garment": [
+       "coat",
+       "jacket",
+       "dress",
+       "skirt",
+       "sweater",
+       "jeans",
+       "trousers",
+       "scarf",
+       "vest",
+       "blouse",
+       "gown",
+       "cloak"
+      ],
+      "sport": [
+       "football",
+       "soccer",
+       "tennis",
+       "basketball",
+       "hockey",
+       "baseball",
+       "golf",
+       "rugby",
+       "volleyball",
+       "boxing",
+       "swimming",
+       "skiing"
+      ],
+      "number": [
+       "seven",
+       "eight",
+       "five",
+       "six",
+       "four",
+       "three",
+       "twelve",
+       "nine",
+       "eleven",
+       "fifteen",
+       "twenty",
+       "fifty"
+      ],
+      "furniture": [
+       "chair",
+       "sofa",
+       "desk",
+       "table",
+       "bed",
+       "couch",
+       "cabinet",
+       "shelf",
+       "bench",
+       "stool",
+       "cupboard",
+       "wardrobe"
+      ],
+      "metal": [
+       "gold",
+       "silver",
+       "copper",
+       "iron",
+       "aluminum",
+       "steel",
+       "zinc",
+       "nickel",
+       "platinum",
+       "manganese",
+       "chromium",
+       "magnesium"
+      ],
+      "emotion": [
+       "joy",
+       "fear",
+       "anger",
+       "sadness",
+       "love",
+       "grief",
+       "shame",
+       "pride",
+       "disgust",
+       "envy",
+       "delight",
+       "jealousy"
+      ],
+      "discipline": [
+       "physics",
+       "chemistry",
+       "biology",
+       "mathematics",
+       "economics",
+       "history",
+       "psychology",
+       "sociology",
+       "philosophy",
+       "astronomy",
+       "geography",
+       "engineering"
+      ],
+      "disease": [
+       "diabetes",
+       "cancer",
+       "asthma",
+       "malaria",
+       "arthritis",
+       "influenza",
+       "tuberculosis",
+       "pneumonia",
+       "hepatitis",
+       "measles",
+       "dementia",
+       "epilepsy"
+      ],
+      "beverage": [
+       "coffee",
+       "tea",
+       "beer",
+       "wine",
+       "soda",
+       "espresso",
+       "cider",
+       "vodka",
+       "rum",
+       "whiskey",
+       "gin",
+       "cola"
+      ]
+     }
+    },
+    "matches_two_backend_token_filter": true
+   }
+  },
+  "lexicon": {
+   "minimum": 2048,
+   "minimum_source": "concept_bridge.py:654 (size is --lexicon-size, 2048 in the published run)",
+   "sender": {
+    "admissible": 20954,
+    "passes": true,
+    "sample_sha256": "01fb66564e1b8ddf08592f2bbec7078323cc4018df0b8de8ace90ba3bb7adf97"
+   },
+   "receiver": {
+    "admissible": 20954,
+    "passes": true,
+    "sample_sha256": "01fb66564e1b8ddf08592f2bbec7078323cc4018df0b8de8ace90ba3bb7adf97"
+   },
+   "both": {
+    "admissible": 20954,
+    "sender_only": 0,
+    "receiver_only": 0,
+    "passes": true
+   }
+  }
+ }
+}

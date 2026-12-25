@@ -1,0 +1,7739 @@
+{
+ "tool": "experiments/pair_audit/tokenizer_audit.py",
+ "tool_sha256": "9e4b069c83110a8f3a7da8063f664f930f1b37b7c1c0deb3f0726e1da5c7e2a8",
+ "versions": {
+  "transformers": "5.27.1",
+  "tokenizers": "0.23.3"
+ },
+ "revision_source": "Declared by the caller (--sender-rev, --receiver-rev); not verified against the files. See the file sha256.",
+ "reimplemented": [
+  "Fixed word lists: the per-list counts and the one-token test of the bare End word restate the rule of twoobj.verify_tokens; module verdicts also require the pilot's own functions (module_function_calls)."
+ ],
+ "derived": "'both' counts intersect the per-side results of the pilot functions.",
+ "models": {
+  "sender": {
+   "model_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+   "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+   "tokenizer_json_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+   "tokenizer_config_sha256": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+   "vocab_size": 49152,
+   "pad_token": "<|im_end|>",
+   "pad_token_id": 2,
+   "has_chat_template": true
+  },
+  "receiver": {
+   "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+   "revision": "31b70e2e869a7173562077fd711b654946d38674",
+   "tokenizer_json_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+   "tokenizer_config_sha256": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+   "vocab_size": 49152,
+   "pad_token": "<|im_end|>",
+   "pad_token_id": 2,
+   "has_chat_template": true
+  }
+ },
+ "vocabularies_equal": true,
+ "tokenizer_json_equal": true,
+ "chat_template_rendering": {
+  "sender": "<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n<|im_start|>user\n{content}<|im_end|>\n<|im_start|>assistant\n",
+  "receiver": "<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n<|im_start|>user\n{content}<|im_end|>\n<|im_start|>assistant\n"
+ },
+ "modules": {
+  "ridge_bridge": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "name_slots_in_context@sender",
+    "name_slots_in_context@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (ridge_bridge.py:1402)",
+    "vocabularies equal (ridge_bridge.py:1404)",
+    "eligible name ids equal (ridge_bridge.py:1407)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": []
+  },
+  "vocab_bridge": {
+   "items_pass": false,
+   "failed_lists": [
+    "names16@both",
+    "vocab_bridge.name_tokens@sender",
+    "vocab_bridge.name_tokens@receiver"
+   ],
+   "in_context_checks_run": [],
+   "failed_in_context": [],
+   "identity_guards": [
+    "vocabularies equal (vocab_bridge.py:658)",
+    "16 name ids equal (vocab_bridge.py:669)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": false,
+   "checks_not_run": [
+    "Name and carrier slots in context.",
+    "Guard: sender head rows equal receiver embedding rows (vocab_bridge.py:677); a model property, not readable from a tokenizer."
+   ]
+  },
+  "twoobj": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "twoobj_slots@receiver",
+    "composition_tail@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": []
+  },
+  "twoobj_controls": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "twoobj_slots@receiver",
+    "before_end@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "End probe reproduction against published accuracies (needs the model)."
+   ]
+  },
+  "compose_bridge": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "compose_slots@sender",
+    "compose_slots@receiver",
+    "composition_tail@sender",
+    "composition_tail@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": []
+  },
+  "concept_bridge described": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "described_slots@sender",
+    "described_slots@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
+    "vocabularies equal (concept_bridge.py:347)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Receiver prescreen (needs the model): item counts here are upper bounds.",
+    "Lexical folds with at least 40 training items (depends on the prescreen).",
+    "Keyword words other than the last content word.",
+    "Question invariance and state capture need the model."
+   ]
+  },
+  "concept_bridge category": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "category_slots@sender",
+    "category_slots@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
+    "vocabularies equal (concept_bridge.py:347)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Question invariance and state capture need the model."
+   ]
+  },
+  "concept_bridge category holdout + lexicon": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "category_slots@sender",
+    "category_slots@receiver",
+    "lexicon_slots@sender",
+    "lexicon_slots@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [
+    "tokenizer.json sha256 equal (concept_bridge.py:1540)",
+    "vocabularies equal (concept_bridge.py:347)"
+   ],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Question invariance and state capture need the model."
+   ]
+  },
+  "namepos": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "namepos_sites@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Matched source/carrier rows (position checks) and interventions."
+   ]
+  },
+  "dims": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [
+    "dims_sites@sender",
+    "dims_sites@receiver"
+   ],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "The 'someone' replacement prompts."
+   ]
+  },
+  "stage0, posctl, anchors": {
+   "items_pass": true,
+   "failed_lists": [],
+   "in_context_checks_run": [],
+   "failed_in_context": [],
+   "identity_guards": [],
+   "blocking_identity_guards": [],
+   "executed_checks_pass": true,
+   "checks_not_run": [
+    "Their prompts in context."
+   ]
+  }
+ },
+ "module_function_calls": {
+  "twoobj.verify_tokens": {
+   "sender": {
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "passes": true,
+    "error": null
+   }
+  },
+  "compose_bridge.token_ids": {
+   "sender": {
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "passes": true,
+    "error": null
+   }
+  },
+  "vocab_bridge.name_tokens": {
+   "sender": {
+    "passes": false,
+    "error": "Expected a single leading-space token for 'Irene': [7361, 662]"
+   },
+   "receiver": {
+    "passes": false,
+    "error": "Expected a single leading-space token for 'Irene': [7361, 662]"
+   }
+  }
+ },
+ "types_in_concepts": {
+  "occupation": 40,
+  "animal": 40,
+  "object": 40,
+  "place": 40,
+  "food": 40
+ },
+ "composition_tail_to_end": {
+  "sender": [
+   {
+    "template": 0,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   },
+   {
+    "template": 1,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   },
+   {
+    "template": 2,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   },
+   {
+    "template": 3,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   }
+  ],
+  "receiver": [
+   {
+    "template": 0,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   },
+   {
+    "template": 1,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   },
+   {
+    "template": 2,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   },
+   {
+    "template": 3,
+    "found": true,
+    "distance": 3,
+    "ids": [
+     30,
+     198,
+     13182
+    ],
+    "pieces": [
+     ".",
+     "\n",
+     "End"
+    ]
+   }
+  ]
+ },
+ "base_names_read_as_fragments": {
+  "sender": {
+   "namepos": {
+    "Irene": {
+     "pieces": [
+      " Ire",
+      "ne"
+     ],
+     "read_at_site": [
+      "ne"
+     ]
+    },
+    "Liam": {
+     "pieces": [
+      " Li",
+      "am"
+     ],
+     "read_at_site": [
+      "am"
+     ]
+    }
+   },
+   "dims": {
+    "Irene": {
+     "pieces": [
+      " Ire",
+      "ne"
+     ],
+     "read_at_site": [
+      "ne"
+     ]
+    },
+    "Liam": {
+     "pieces": [
+      " Li",
+      "am"
+     ],
+     "read_at_site": [
+      "am"
+     ]
+    }
+   }
+  },
+  "receiver": {
+   "namepos": {
+    "Irene": {
+     "pieces": [
+      " Ire",
+      "ne"
+     ],
+     "read_at_site": [
+      "ne"
+     ]
+    },
+    "Liam": {
+     "pieces": [
+      " Li",
+      "am"
+     ],
+     "read_at_site": [
+      "am"
+     ]
+    }
+   },
+   "dims": {
+    "Irene": {
+     "pieces": [
+      " Ire",
+      "ne"
+     ],
+     "read_at_site": [
+      "ne"
+     ]
+    },
+    "Liam": {
+     "pieces": [
+      " Li",
+      "am"
+     ],
+     "read_at_site": [
+      "am"
+     ]
+    }
+   }
+  }
+ },
+ "description_last_word": {
+  "sender": {
+   "descriptions": 400,
+   "last_word_one_token": 374,
+   "exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens",
+     "ids": [
+      2375,
+      581
+     ],
+     "pieces": [
+      " soft",
+      "ens"
+     ]
+    },
+    {
+     "item": "surgeon",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "sleeps",
+     "ids": [
+      2801,
+      99
+     ],
+     "pieces": [
+      " sleep",
+      "s"
+     ]
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved",
+     "ids": [
+      551,
+      41536
+     ],
+     "pieces": [
+      " un",
+      "solved"
+     ]
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "diners",
+     "ids": [
+      6798,
+      366
+     ],
+     "pieces": [
+      " din",
+      "ers"
+     ]
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand",
+     "ids": [
+      5295,
+      879
+     ],
+     "pieces": [
+      " grand",
+      "stand"
+     ]
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks",
+     "ids": [
+      832,
+      3307
+     ],
+     "pieces": [
+      " fl",
+      "anks"
+     ]
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": false,
+     "word": "shorn",
+     "ids": [
+      443,
+      1395
+     ],
+     "pieces": [
+      " sh",
+      "orn"
+     ]
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes",
+     "ids": [
+      4911,
+      266
+     ],
+     "pieces": [
+      " secret",
+      "es"
+     ]
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges",
+     "ids": [
+      2842,
+      2519
+     ],
+     "pieces": [
+      " led",
+      "ges"
+     ]
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates",
+     "ids": [
+      10172,
+      10982
+     ],
+     "pieces": [
+      " nest",
+      "mates"
+     ]
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon",
+     "ids": [
+      8459,
+      2509
+     ],
+     "pieces": [
+      " coc",
+      "oon"
+     ]
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "parka",
+     "ids": [
+      5949,
+      81
+     ],
+     "pieces": [
+      " park",
+      "a"
+     ]
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens",
+     "ids": [
+      9030,
+      581
+     ],
+     "pieces": [
+      " tight",
+      "ens"
+     ]
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime",
+     "ids": [
+      1138,
+      2256
+     ],
+     "pieces": [
+      " show",
+      "time"
+     ]
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill",
+     "ids": [
+      8393,
+      388
+     ],
+     "pieces": [
+      " windows",
+      "ill"
+     ]
+    },
+    {
+     "item": "school",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "weekday",
+     "ids": [
+      2605,
+      1222
+     ],
+     "pieces": [
+      " week",
+      "day"
+     ]
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights",
+     "ids": [
+      5129,
+      7681
+     ],
+     "pieces": [
+      " flood",
+      "lights"
+     ]
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers",
+     "ids": [
+      4772,
+      3653
+     ],
+     "pieces": [
+      " court",
+      "iers"
+     ]
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty",
+     "ids": [
+      12116,
+      105
+     ],
+     "pieces": [
+      " crust",
+      "y"
+     ]
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries",
+     "ids": [
+      1021,
+      1333
+     ],
+     "pieces": [
+      " cur",
+      "ries"
+     ]
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind",
+     "ids": [
+      412,
+      526
+     ],
+     "pieces": [
+      " r",
+      "ind"
+     ]
+    },
+    {
+     "item": "cream",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "toppings",
+     "ids": [
+      288,
+      25192
+     ],
+     "pieces": [
+      " to",
+      "ppings"
+     ]
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded",
+     "ids": [
+      7745,
+      10218
+     ],
+     "pieces": [
+      " kne",
+      "aded"
+     ]
+    },
+    {
+     "item": "cake",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "frosting",
+     "ids": [
+      15912,
+      274
+     ],
+     "pieces": [
+      " frost",
+      "ing"
+     ]
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched",
+     "ids": [
+      754,
+      32252
+     ],
+     "pieces": [
+      " bl",
+      "anched"
+     ]
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates",
+     "ids": [
+      857,
+      454,
+      12280
+     ],
+     "pieces": [
+      " co",
+      "ag",
+      "ulates"
+     ]
+    }
+   ],
+   "exceptions_among_items_used_by_pair": 23,
+   "last_content_word_one_token": 372,
+   "content_word_exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens"
+    },
+    {
+     "item": "surgeon",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "sleeps"
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved"
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "diners"
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand"
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks"
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": false,
+     "word": "shorn"
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes"
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges"
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates"
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon"
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "parka"
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens"
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime"
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill"
+    },
+    {
+     "item": "school",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "weekday"
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights"
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers"
+    },
+    {
+     "item": "mosque",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "friday"
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty"
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries"
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind"
+    },
+    {
+     "item": "cream",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "toppings"
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded"
+    },
+    {
+     "item": "cake",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "frosting"
+    },
+    {
+     "item": "pie",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "thanksgiving"
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched"
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates"
+    }
+   ]
+  },
+  "receiver": {
+   "descriptions": 400,
+   "last_word_one_token": 374,
+   "exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens",
+     "ids": [
+      2375,
+      581
+     ],
+     "pieces": [
+      " soft",
+      "ens"
+     ]
+    },
+    {
+     "item": "surgeon",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "sleeps",
+     "ids": [
+      2801,
+      99
+     ],
+     "pieces": [
+      " sleep",
+      "s"
+     ]
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved",
+     "ids": [
+      551,
+      41536
+     ],
+     "pieces": [
+      " un",
+      "solved"
+     ]
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "diners",
+     "ids": [
+      6798,
+      366
+     ],
+     "pieces": [
+      " din",
+      "ers"
+     ]
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand",
+     "ids": [
+      5295,
+      879
+     ],
+     "pieces": [
+      " grand",
+      "stand"
+     ]
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks",
+     "ids": [
+      832,
+      3307
+     ],
+     "pieces": [
+      " fl",
+      "anks"
+     ]
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": false,
+     "word": "shorn",
+     "ids": [
+      443,
+      1395
+     ],
+     "pieces": [
+      " sh",
+      "orn"
+     ]
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes",
+     "ids": [
+      4911,
+      266
+     ],
+     "pieces": [
+      " secret",
+      "es"
+     ]
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges",
+     "ids": [
+      2842,
+      2519
+     ],
+     "pieces": [
+      " led",
+      "ges"
+     ]
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates",
+     "ids": [
+      10172,
+      10982
+     ],
+     "pieces": [
+      " nest",
+      "mates"
+     ]
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon",
+     "ids": [
+      8459,
+      2509
+     ],
+     "pieces": [
+      " coc",
+      "oon"
+     ]
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "parka",
+     "ids": [
+      5949,
+      81
+     ],
+     "pieces": [
+      " park",
+      "a"
+     ]
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens",
+     "ids": [
+      9030,
+      581
+     ],
+     "pieces": [
+      " tight",
+      "ens"
+     ]
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime",
+     "ids": [
+      1138,
+      2256
+     ],
+     "pieces": [
+      " show",
+      "time"
+     ]
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill",
+     "ids": [
+      8393,
+      388
+     ],
+     "pieces": [
+      " windows",
+      "ill"
+     ]
+    },
+    {
+     "item": "school",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "weekday",
+     "ids": [
+      2605,
+      1222
+     ],
+     "pieces": [
+      " week",
+      "day"
+     ]
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights",
+     "ids": [
+      5129,
+      7681
+     ],
+     "pieces": [
+      " flood",
+      "lights"
+     ]
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers",
+     "ids": [
+      4772,
+      3653
+     ],
+     "pieces": [
+      " court",
+      "iers"
+     ]
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty",
+     "ids": [
+      12116,
+      105
+     ],
+     "pieces": [
+      " crust",
+      "y"
+     ]
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries",
+     "ids": [
+      1021,
+      1333
+     ],
+     "pieces": [
+      " cur",
+      "ries"
+     ]
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind",
+     "ids": [
+      412,
+      526
+     ],
+     "pieces": [
+      " r",
+      "ind"
+     ]
+    },
+    {
+     "item": "cream",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "toppings",
+     "ids": [
+      288,
+      25192
+     ],
+     "pieces": [
+      " to",
+      "ppings"
+     ]
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded",
+     "ids": [
+      7745,
+      10218
+     ],
+     "pieces": [
+      " kne",
+      "aded"
+     ]
+    },
+    {
+     "item": "cake",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "frosting",
+     "ids": [
+      15912,
+      274
+     ],
+     "pieces": [
+      " frost",
+      "ing"
+     ]
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched",
+     "ids": [
+      754,
+      32252
+     ],
+     "pieces": [
+      " bl",
+      "anched"
+     ]
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates",
+     "ids": [
+      857,
+      454,
+      12280
+     ],
+     "pieces": [
+      " co",
+      "ag",
+      "ulates"
+     ]
+    }
+   ],
+   "exceptions_among_items_used_by_pair": 23,
+   "last_content_word_one_token": 372,
+   "content_word_exceptions": [
+    {
+     "item": "farmer",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "softens"
+    },
+    {
+     "item": "surgeon",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "sleeps"
+    },
+    {
+     "item": "detective",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "unsolved"
+    },
+    {
+     "item": "waiter",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "diners"
+    },
+    {
+     "item": "horse",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "grandstand"
+    },
+    {
+     "item": "tiger",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "flanks"
+    },
+    {
+     "item": "llama",
+     "variant": 1,
+     "used_by_pair": false,
+     "word": "shorn"
+    },
+    {
+     "item": "slug",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "secretes"
+    },
+    {
+     "item": "goat",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "ledges"
+    },
+    {
+     "item": "ant",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "nestmates"
+    },
+    {
+     "item": "moth",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "cocoon"
+    },
+    {
+     "item": "zipper",
+     "variant": 0,
+     "used_by_pair": false,
+     "word": "parka"
+    },
+    {
+     "item": "anchor",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "tightens"
+    },
+    {
+     "item": "curtain",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "showtime"
+    },
+    {
+     "item": "vase",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "windowsill"
+    },
+    {
+     "item": "school",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "weekday"
+    },
+    {
+     "item": "stadium",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "floodlights"
+    },
+    {
+     "item": "palace",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "courtiers"
+    },
+    {
+     "item": "mosque",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "friday"
+    },
+    {
+     "item": "bread",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "crusty"
+    },
+    {
+     "item": "rice",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "curries"
+    },
+    {
+     "item": "cheese",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "rind"
+    },
+    {
+     "item": "cream",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "toppings"
+    },
+    {
+     "item": "flour",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "kneaded"
+    },
+    {
+     "item": "cake",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "frosting"
+    },
+    {
+     "item": "pie",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "thanksgiving"
+    },
+    {
+     "item": "almond",
+     "variant": 1,
+     "used_by_pair": true,
+     "word": "blanched"
+    },
+    {
+     "item": "tofu",
+     "variant": 0,
+     "used_by_pair": true,
+     "word": "coagulates"
+    }
+   ]
+  }
+ },
+ "intersection_lexicon_slots": {},
+ "holdout_against_reference": {
+  "reference_models": {
+   "sender": {
+    "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+   },
+   "receiver": {
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+   }
+  },
+  "categories": [
+   "beverage",
+   "bird",
+   "discipline",
+   "disease",
+   "emotion",
+   "fruit",
+   "furniture",
+   "garment",
+   "metal",
+   "number",
+   "sport",
+   "vehicle"
+  ],
+  "categories_only_here": [],
+  "categories_only_in_reference": [],
+  "exemplars": 144,
+  "common": 131,
+  "differences_by_type": {
+   "bird": {
+    "only_here": [
+     "crane"
+    ],
+    "only_in_reference": [
+     "robin"
+    ]
+   },
+   "vehicle": {
+    "only_here": [
+     "helicopter",
+     "ferry"
+    ],
+    "only_in_reference": [
+     "scooter",
+     "jeep"
+    ]
+   },
+   "garment": {
+    "only_here": [
+     "shorts",
+     "socks",
+     "bra",
+     "pants"
+    ],
+    "only_in_reference": [
+     "sweater",
+     "scarf",
+     "blouse",
+     "gown"
+    ]
+   },
+   "furniture": {
+    "only_here": [
+     "chest",
+     "crib",
+     "cot"
+    ],
+    "only_in_reference": [
+     "sofa",
+     "cupboard",
+     "wardrobe"
+    ]
+   },
+   "beverage": {
+    "only_here": [
+     "juice",
+     "cocktail",
+     "cocoa"
+    ],
+    "only_in_reference": [
+     "espresso",
+     "vodka",
+     "cola"
+    ]
+   }
+  }
+ },
+ "context_checks": {
+  "name_slots_in_context": {
+   "sender": {
+    "checked": 6192,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 6192,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "described_slots": {
+   "sender": {
+    "checked": 9024,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 13536,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "category_slots": {
+   "sender": {
+    "checked": 1728,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 5184,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "lexicon_slots": {
+   "sender": {
+    "checked": 24576,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 24576,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "twoobj_slots": {
+   "receiver": {
+    "checked": 40,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "before_end": {
+   "sender": {
+    "checked": 40,
+    "failed": 0,
+    "failures": [],
+    "passes": true,
+    "before_end_tokens": {
+     "\n": 2560
+    }
+   },
+   "receiver": {
+    "checked": 40,
+    "failed": 0,
+    "failures": [],
+    "passes": true,
+    "before_end_tokens": {
+     "\n": 2560
+    }
+   }
+  },
+  "compose_slots": {
+   "sender": {
+    "checked": 150,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 150,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "composition_tail": {
+   "sender": {
+    "checked": 4,
+    "passes": true
+   },
+   "receiver": {
+    "checked": 4,
+    "passes": true
+   }
+  },
+  "namepos_sites": {
+   "sender": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  },
+  "dims_sites": {
+   "sender": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   },
+   "receiver": {
+    "checked": 128,
+    "failed": 0,
+    "failures": [],
+    "passes": true
+   }
+  }
+ },
+ "lists": {
+  "names16": {
+   "n_candidates": 16,
+   "minimum": 16,
+   "minimum_source": "vocab_bridge.py:115",
+   "sender": {
+    "admissible": 14,
+    "rejected": [
+     {
+      "item": "Irene",
+      "ids": [
+       7361,
+       662
+      ],
+      "pieces": [
+       " Ire",
+       "ne"
+      ]
+     },
+     {
+      "item": "Liam",
+      "ids": [
+       9679,
+       332
+      ],
+      "pieces": [
+       " Li",
+       "am"
+      ]
+     }
+    ],
+    "distinct_ids": true,
+    "passes": false
+   },
+   "receiver": {
+    "admissible": 14,
+    "rejected": [
+     {
+      "item": "Irene",
+      "ids": [
+       7361,
+       662
+      ],
+      "pieces": [
+       " Ire",
+       "ne"
+      ]
+     },
+     {
+      "item": "Liam",
+      "ids": [
+       9679,
+       332
+      ],
+      "pieces": [
+       " Li",
+       "am"
+      ]
+     }
+    ],
+    "distinct_ids": true,
+    "passes": false
+   },
+   "both": {
+    "admissible": 14,
+    "rejected": [
+     "Irene",
+     "Liam"
+    ],
+    "passes": false
+   },
+   "replacement_candidates_both": [
+    "Abigail",
+    "Adam",
+    "Adrian",
+    "Alan",
+    "Albert",
+    "Alex",
+    "Amanda",
+    "Amy",
+    "Andrew",
+    "Angela",
+    "Anna",
+    "Anthony",
+    "Arthur",
+    "Ashley",
+    "Barbara",
+    "Benjamin",
+    "Betty",
+    "Brian",
+    "Bruce",
+    "Carl",
+    "Catherine",
+    "Charles",
+    "Charlotte",
+    "Christian",
+    "Christopher",
+    "Claire",
+    "Clara",
+    "Daniel",
+    "Deborah",
+    "Dennis",
+    "Diana",
+    "Donald",
+    "Dorothy",
+    "Douglas",
+    "Edward",
+    "Eleanor",
+    "Elizabeth",
+    "Ella",
+    "Emily",
+    "Eric",
+    "Ethan",
+    "Eva",
+    "Gabriel",
+    "Gary",
+    "George",
+    "Hannah",
+    "Harold",
+    "Harry",
+    "Helen",
+    "Holly",
+    "Isaac",
+    "Isabel",
+    "Jacob",
+    "James",
+    "Jane",
+    "Jason",
+    "Jennifer",
+    "Jessica",
+    "Joan",
+    "John",
+    "Jonathan",
+    "Joseph",
+    "Joyce",
+    "Julia",
+    "Julie",
+    "Justin",
+    "Karen",
+    "Katherine",
+    "Keith",
+    "Kevin",
+    "Laura",
+    "Lauren",
+    "Lawrence",
+    "Leo",
+    "Linda",
+    "Lisa",
+    "Louis",
+    "Lucas",
+    "Lucy",
+    "Margaret",
+    "Mark",
+    "Martha",
+    "Martin",
+    "Mary",
+    "Matthew",
+    "Michael",
+    "Michelle",
+    "Nancy",
+    "Nathan",
+    "Nicholas",
+    "Nicole",
+    "Oscar",
+    "Patricia",
+    "Peter",
+    "Philip",
+    "Rachel",
+    "Rebecca",
+    "Richard",
+    "Robert",
+    "Rose",
+    "Ruth",
+    "Ryan",
+    "Samuel",
+    "Sandra",
+    "Sarah",
+    "Scott",
+    "Simon",
+    "Sophia",
+    "Stephen",
+    "Susan",
+    "Thomas",
+    "Timothy",
+    "Victoria",
+    "Walter",
+    "William"
+   ]
+  },
+  "candidate_names": {
+   "n_candidates": 145,
+   "minimum": 64,
+   "minimum_source": "ridge_bridge.py:169 (MIN_NAMES, ridge_bridge.py)",
+   "sender": {
+    "admissible": 129,
+    "rejected": [
+     {
+      "item": "Irene",
+      "reason": "several tokens",
+      "ids": [
+       7361,
+       662
+      ],
+      "pieces": [
+       " Ire",
+       "ne"
+      ]
+     },
+     {
+      "item": "Liam",
+      "reason": "several tokens",
+      "ids": [
+       9679,
+       332
+      ],
+      "pieces": [
+       " Li",
+       "am"
+      ]
+     },
+     {
+      "item": "Brenda",
+      "reason": "several tokens",
+      "ids": [
+       6595,
+       41108
+      ],
+      "pieces": [
+       " Bre",
+       "nda"
+      ]
+     },
+     {
+      "item": "Caleb",
+      "reason": "several tokens",
+      "ids": [
+       340,
+       1121,
+       82
+      ],
+      "pieces": [
+       " C",
+       "ale",
+       "b"
+      ]
+     },
+     {
+      "item": "Chloe",
+      "reason": "several tokens",
+      "ids": [
+       678,
+       92,
+       3592
+      ],
+      "pieces": [
+       " Ch",
+       "l",
+       "oe"
+      ]
+     },
+     {
+      "item": "Dylan",
+      "reason": "several tokens",
+      "ids": [
+       422,
+       43710
+      ],
+      "pieces": [
+       " D",
+       "ylan"
+      ]
+     },
+     {
+      "item": "Evelyn",
+      "reason": "several tokens",
+      "ids": [
+       414,
+       532,
+       1744
+      ],
+      "pieces": [
+       " E",
+       "vel",
+       "yn"
+      ]
+     },
+     {
+      "item": "Fiona",
+      "reason": "several tokens",
+      "ids": [
+       426,
+       41522
+      ],
+      "pieces": [
+       " F",
+       "iona"
+      ]
+     },
+     {
+      "item": "Gloria",
+      "reason": "several tokens",
+      "ids": [
+       3441,
+       17090
+      ],
+      "pieces": [
+       " Gl",
+       "oria"
+      ]
+     },
+     {
+      "item": "Janet",
+      "reason": "prefix, decode or id conflict",
+      "ids": [
+       38615
+      ],
+      "pieces": [
+       " Janet"
+      ]
+     },
+     {
+      "item": "Leah",
+      "reason": "several tokens",
+      "ids": [
+       2250,
+       1287
+      ],
+      "pieces": [
+       " Le",
+       "ah"
+      ]
+     },
+     {
+      "item": "Megan",
+      "reason": "several tokens",
+      "ids": [
+       2867,
+       870
+      ],
+      "pieces": [
+       " Me",
+       "gan"
+      ]
+     },
+     {
+      "item": "Natalie",
+      "reason": "several tokens",
+      "ids": [
+       36366,
+       519
+      ],
+      "pieces": [
+       " Natal",
+       "ie"
+      ]
+     },
+     {
+      "item": "Pamela",
+      "reason": "several tokens",
+      "ids": [
+       32333,
+       10945
+      ],
+      "pieces": [
+       " Pam",
+       "ela"
+      ]
+     },
+     {
+      "item": "Violet",
+      "reason": "several tokens",
+      "ids": [
+       717,
+       13659
+      ],
+      "pieces": [
+       " V",
+       "iolet"
+      ]
+     },
+     {
+      "item": "Zoe",
+      "reason": "several tokens",
+      "ids": [
+       1777,
+       3592
+      ],
+      "pieces": [
+       " Z",
+       "oe"
+      ]
+     }
+    ],
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "admissible": 129,
+    "rejected": [
+     {
+      "item": "Irene",
+      "reason": "several tokens",
+      "ids": [
+       7361,
+       662
+      ],
+      "pieces": [
+       " Ire",
+       "ne"
+      ]
+     },
+     {
+      "item": "Liam",
+      "reason": "several tokens",
+      "ids": [
+       9679,
+       332
+      ],
+      "pieces": [
+       " Li",
+       "am"
+      ]
+     },
+     {
+      "item": "Brenda",
+      "reason": "several tokens",
+      "ids": [
+       6595,
+       41108
+      ],
+      "pieces": [
+       " Bre",
+       "nda"
+      ]
+     },
+     {
+      "item": "Caleb",
+      "reason": "several tokens",
+      "ids": [
+       340,
+       1121,
+       82
+      ],
+      "pieces": [
+       " C",
+       "ale",
+       "b"
+      ]
+     },
+     {
+      "item": "Chloe",
+      "reason": "several tokens",
+      "ids": [
+       678,
+       92,
+       3592
+      ],
+      "pieces": [
+       " Ch",
+       "l",
+       "oe"
+      ]
+     },
+     {
+      "item": "Dylan",
+      "reason": "several tokens",
+      "ids": [
+       422,
+       43710
+      ],
+      "pieces": [
+       " D",
+       "ylan"
+      ]
+     },
+     {
+      "item": "Evelyn",
+      "reason": "several tokens",
+      "ids": [
+       414,
+       532,
+       1744
+      ],
+      "pieces": [
+       " E",
+       "vel",
+       "yn"
+      ]
+     },
+     {
+      "item": "Fiona",
+      "reason": "several tokens",
+      "ids": [
+       426,
+       41522
+      ],
+      "pieces": [
+       " F",
+       "iona"
+      ]
+     },
+     {
+      "item": "Gloria",
+      "reason": "several tokens",
+      "ids": [
+       3441,
+       17090
+      ],
+      "pieces": [
+       " Gl",
+       "oria"
+      ]
+     },
+     {
+      "item": "Janet",
+      "reason": "prefix, decode or id conflict",
+      "ids": [
+       38615
+      ],
+      "pieces": [
+       " Janet"
+      ]
+     },
+     {
+      "item": "Leah",
+      "reason": "several tokens",
+      "ids": [
+       2250,
+       1287
+      ],
+      "pieces": [
+       " Le",
+       "ah"
+      ]
+     },
+     {
+      "item": "Megan",
+      "reason": "several tokens",
+      "ids": [
+       2867,
+       870
+      ],
+      "pieces": [
+       " Me",
+       "gan"
+      ]
+     },
+     {
+      "item": "Natalie",
+      "reason": "several tokens",
+      "ids": [
+       36366,
+       519
+      ],
+      "pieces": [
+       " Natal",
+       "ie"
+      ]
+     },
+     {
+      "item": "Pamela",
+      "reason": "several tokens",
+      "ids": [
+       32333,
+       10945
+      ],
+      "pieces": [
+       " Pam",
+       "ela"
+      ]
+     },
+     {
+      "item": "Violet",
+      "reason": "several tokens",
+      "ids": [
+       717,
+       13659
+      ],
+      "pieces": [
+       " V",
+       "iolet"
+      ]
+     },
+     {
+      "item": "Zoe",
+      "reason": "several tokens",
+      "ids": [
+       1777,
+       3592
+      ],
+      "pieces": [
+       " Z",
+       "oe"
+      ]
+     }
+    ],
+    "passes": true,
+    "error": null
+   },
+   "both": {
+    "admissible": 129,
+    "names": [
+     "Alice",
+     "Bob",
+     "Carol",
+     "David",
+     "Emma",
+     "Frank",
+     "Grace",
+     "Henry",
+     "Jack",
+     "Kate",
+     "Maria",
+     "Noah",
+     "Olivia",
+     "Paul",
+     "Abigail",
+     "Adam",
+     "Adrian",
+     "Alan",
+     "Albert",
+     "Alex",
+     "Amanda",
+     "Amy",
+     "Andrew",
+     "Angela",
+     "Anna",
+     "Anthony",
+     "Arthur",
+     "Ashley",
+     "Barbara",
+     "Benjamin",
+     "Betty",
+     "Brian",
+     "Bruce",
+     "Carl",
+     "Catherine",
+     "Charles",
+     "Charlotte",
+     "Christian",
+     "Christopher",
+     "Claire",
+     "Clara",
+     "Daniel",
+     "Deborah",
+     "Dennis",
+     "Diana",
+     "Donald",
+     "Dorothy",
+     "Douglas",
+     "Edward",
+     "Eleanor",
+     "Elizabeth",
+     "Ella",
+     "Emily",
+     "Eric",
+     "Ethan",
+     "Eva",
+     "Gabriel",
+     "Gary",
+     "George",
+     "Hannah",
+     "Harold",
+     "Harry",
+     "Helen",
+     "Holly",
+     "Isaac",
+     "Isabel",
+     "Jacob",
+     "James",
+     "Jane",
+     "Jason",
+     "Jennifer",
+     "Jessica",
+     "Joan",
+     "John",
+     "Jonathan",
+     "Joseph",
+     "Joyce",
+     "Julia",
+     "Julie",
+     "Justin",
+     "Karen",
+     "Katherine",
+     "Keith",
+     "Kevin",
+     "Laura",
+     "Lauren",
+     "Lawrence",
+     "Leo",
+     "Linda",
+     "Lisa",
+     "Louis",
+     "Lucas",
+     "Lucy",
+     "Margaret",
+     "Mark",
+     "Martha",
+     "Martin",
+     "Mary",
+     "Matthew",
+     "Michael",
+     "Michelle",
+     "Nancy",
+     "Nathan",
+     "Nicholas",
+     "Nicole",
+     "Oscar",
+     "Patricia",
+     "Peter",
+     "Philip",
+     "Rachel",
+     "Rebecca",
+     "Richard",
+     "Robert",
+     "Rose",
+     "Ruth",
+     "Ryan",
+     "Samuel",
+     "Sandra",
+     "Sarah",
+     "Scott",
+     "Simon",
+     "Sophia",
+     "Stephen",
+     "Susan",
+     "Thomas",
+     "Timothy",
+     "Victoria",
+     "Walter",
+     "William"
+    ],
+    "passes": true,
+    "error": null
+   }
+  },
+  "colours_twoobj": {
+   "n_candidates": 4,
+   "minimum": 4,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 4,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 4,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 4,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "colours_compose": {
+   "n_candidates": 6,
+   "minimum": 6,
+   "minimum_source": "compose_bridge.py:581",
+   "sender": {
+    "admissible": 6,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 6,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 6,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "objects": {
+   "n_candidates": 8,
+   "minimum": 8,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 8,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 8,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 8,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "end": {
+   "n_candidates": 1,
+   "minimum": 1,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 1,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "unknown": {
+   "n_candidates": 1,
+   "minimum": 1,
+   "minimum_source": "twoobj.py:236",
+   "sender": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 1,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "someone": {
+   "n_candidates": 1,
+   "minimum": 1,
+   "minimum_source": "vocab_bridge.py:670",
+   "sender": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "receiver": {
+    "admissible": 1,
+    "rejected": [],
+    "distinct_ids": true,
+    "passes": true
+   },
+   "both": {
+    "admissible": 1,
+    "rejected": [],
+    "passes": true
+   }
+  },
+  "labels": {
+   "n_candidates": 4,
+   "minimum": 4,
+   "minimum_source": "hf_backend.py:34, hf_backend.py:81",
+   "sender": {
+    "items": {
+     "A": {
+      "alone": {
+       "ids": [
+        49
+       ],
+       "pieces": [
+        "A"
+       ]
+      },
+      "appended_in_context": [
+       49
+      ]
+     },
+     "B": {
+      "alone": {
+       "ids": [
+        50
+       ],
+       "pieces": [
+        "B"
+       ]
+      },
+      "appended_in_context": [
+       50
+      ]
+     },
+     "C": {
+      "alone": {
+       "ids": [
+        51
+       ],
+       "pieces": [
+        "C"
+       ]
+      },
+      "appended_in_context": [
+       51
+      ]
+     },
+     "D": {
+      "alone": {
+       "ids": [
+        52
+       ],
+       "pieces": [
+        "D"
+       ]
+      },
+      "appended_in_context": [
+       52
+      ]
+     }
+    },
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "items": {
+     "A": {
+      "alone": {
+       "ids": [
+        49
+       ],
+       "pieces": [
+        "A"
+       ]
+      },
+      "appended_in_context": [
+       49
+      ]
+     },
+     "B": {
+      "alone": {
+       "ids": [
+        50
+       ],
+       "pieces": [
+        "B"
+       ]
+      },
+      "appended_in_context": [
+       50
+      ]
+     },
+     "C": {
+      "alone": {
+       "ids": [
+        51
+       ],
+       "pieces": [
+        "C"
+       ]
+      },
+      "appended_in_context": [
+       51
+      ]
+     },
+     "D": {
+      "alone": {
+       "ids": [
+        52
+       ],
+       "pieces": [
+        "D"
+       ]
+      },
+      "appended_in_context": [
+       52
+      ]
+     }
+    },
+    "passes": true,
+    "error": null
+   },
+   "both": {
+    "passes": true
+   }
+  },
+  "concepts_described": {
+   "n_candidates": 200,
+   "minimum": {
+    "items": 96,
+    "per_type": 16
+   },
+   "minimum_source": "concept_bridge.py:325, concept_bridge.py:341",
+   "note": "Upper bound: the receiver prescreen needs the model and re-checks.",
+   "sender": {
+    "admissible": 188,
+    "eligible_by_type": {
+     "occupation": 33,
+     "animal": 39,
+     "object": 37,
+     "place": 40,
+     "food": 39
+    },
+    "rejected": [
+     {
+      "item": "plumber",
+      "reason": "several tokens",
+      "target": "plumber",
+      "item_split": {
+       "ids": [
+        475,
+        5441
+       ],
+       "pieces": [
+        " pl",
+        "umber"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        475,
+        5441
+       ],
+       "pieces": [
+        " pl",
+        "umber"
+       ]
+      }
+     },
+     {
+      "item": "barber",
+      "reason": "several tokens",
+      "target": "barber",
+      "item_split": {
+       "ids": [
+        2753,
+        593
+       ],
+       "pieces": [
+        " bar",
+        "ber"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        2753,
+        593
+       ],
+       "pieces": [
+        " bar",
+        "ber"
+       ]
+      }
+     },
+     {
+      "item": "banker",
+      "reason": "several tokens",
+      "target": "banker",
+      "item_split": {
+       "ids": [
+        5461,
+        259
+       ],
+       "pieces": [
+        " bank",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5461,
+        259
+       ],
+       "pieces": [
+        " bank",
+        "er"
+       ]
+      }
+     },
+     {
+      "item": "cashier",
+      "reason": "several tokens",
+      "target": "cashier",
+      "item_split": {
+       "ids": [
+        8270,
+        1153
+       ],
+       "pieces": [
+        " cash",
+        "ier"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        8270,
+        1153
+       ],
+       "pieces": [
+        " cash",
+        "ier"
+       ]
+      }
+     },
+     {
+      "item": "waiter",
+      "reason": "several tokens",
+      "target": "waiter",
+      "item_split": {
+       "ids": [
+        5847,
+        259
+       ],
+       "pieces": [
+        " wait",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5847,
+        259
+       ],
+       "pieces": [
+        " wait",
+        "er"
+       ]
+      }
+     },
+     {
+      "item": "courier",
+      "reason": "several tokens",
+      "target": "courier",
+      "item_split": {
+       "ids": [
+        3185,
+        7887
+       ],
+       "pieces": [
+        " cou",
+        "rier"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        3185,
+        7887
+       ],
+       "pieces": [
+        " cou",
+        "rier"
+       ]
+      }
+     },
+     {
+      "item": "magician",
+      "reason": "several tokens",
+      "target": "magician",
+      "item_split": {
+       "ids": [
+        3666,
+        5792
+       ],
+       "pieces": [
+        " mag",
+        "ician"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        3666,
+        5792
+       ],
+       "pieces": [
+        " mag",
+        "ician"
+       ]
+      }
+     },
+     {
+      "item": "llama",
+      "reason": "several tokens",
+      "target": "llama",
+      "item_split": {
+       "ids": [
+        303,
+        4130,
+        81
+       ],
+       "pieces": [
+        " l",
+        "lam",
+        "a"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        303,
+        4130,
+        81
+       ],
+       "pieces": [
+        " l",
+        "lam",
+        "a"
+       ]
+      }
+     },
+     {
+      "item": "zipper",
+      "reason": "several tokens",
+      "target": "zipper",
+      "item_split": {
+       "ids": [
+        1892,
+        24185
+       ],
+       "pieces": [
+        " z",
+        "ipper"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1892,
+        24185
+       ],
+       "pieces": [
+        " z",
+        "ipper"
+       ]
+      }
+     },
+     {
+      "item": "mop",
+      "reason": "several tokens",
+      "target": "mop",
+      "item_split": {
+       "ids": [
+        283,
+        371
+       ],
+       "pieces": [
+        " m",
+        "op"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        283,
+        371
+       ],
+       "pieces": [
+        " m",
+        "op"
+       ]
+      }
+     },
+     {
+      "item": "suitcase",
+      "reason": "several tokens",
+      "target": "suitcase",
+      "item_split": {
+       "ids": [
+        9066,
+        7544
+       ],
+       "pieces": [
+        " suit",
+        "case"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9066,
+        7544
+       ],
+       "pieces": [
+        " suit",
+        "case"
+       ]
+      }
+     },
+     {
+      "item": "burger",
+      "reason": "several tokens",
+      "target": "burger",
+      "item_split": {
+       "ids": [
+        3286,
+        2008
+       ],
+       "pieces": [
+        " bur",
+        "ger"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        3286,
+        2008
+       ],
+       "pieces": [
+        " bur",
+        "ger"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null
+   },
+   "receiver": {
+    "admissible": 188,
+    "eligible_by_type": {
+     "occupation": 33,
+     "animal": 39,
+     "object": 37,
+     "place": 40,
+     "food": 39
+    },
+    "rejected": [
+     {
+      "item": "plumber",
+      "reason": "several tokens",
+      "target": "plumber",
+      "item_split": {
+       "ids": [
+        475,
+        5441
+       ],
+       "pieces": [
+        " pl",
+        "umber"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        475,
+        5441
+       ],
+       "pieces": [
+        " pl",
+        "umber"
+       ]
+      }
+     },
+     {
+      "item": "barber",
+      "reason": "several tokens",
+      "target": "barber",
+      "item_split": {
+       "ids": [
+        2753,
+        593
+       ],
+       "pieces": [
+        " bar",
+        "ber"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        2753,
+        593
+       ],
+       "pieces": [
+        " bar",
+        "ber"
+       ]
+      }
+     },
+     {
+      "item": "banker",
+      "reason": "several tokens",
+      "target": "banker",
+      "item_split": {
+       "ids": [
+        5461,
+        259
+       ],
+       "pieces": [
+        " bank",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5461,
+        259
+       ],
+       "pieces": [
+        " bank",
+        "er"
+       ]
+      }
+     },
+     {
+      "item": "cashier",
+      "reason": "several tokens",
+      "target": "cashier",
+      "item_split": {
+       "ids": [
+        8270,
+        1153
+       ],
+       "pieces": [
+        " cash",
+        "ier"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        8270,
+        1153
+       ],
+       "pieces": [
+        " cash",
+        "ier"
+       ]
+      }
+     },
+     {
+      "item": "waiter",
+      "reason": "several tokens",
+      "target": "waiter",
+      "item_split": {
+       "ids": [
+        5847,
+        259
+       ],
+       "pieces": [
+        " wait",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5847,
+        259
+       ],
+       "pieces": [
+        " wait",
+        "er"
+       ]
+      }
+     },
+     {
+      "item": "courier",
+      "reason": "several tokens",
+      "target": "courier",
+      "item_split": {
+       "ids": [
+        3185,
+        7887
+       ],
+       "pieces": [
+        " cou",
+        "rier"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        3185,
+        7887
+       ],
+       "pieces": [
+        " cou",
+        "rier"
+       ]
+      }
+     },
+     {
+      "item": "magician",
+      "reason": "several tokens",
+      "target": "magician",
+      "item_split": {
+       "ids": [
+        3666,
+        5792
+       ],
+       "pieces": [
+        " mag",
+        "ician"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        3666,
+        5792
+       ],
+       "pieces": [
+        " mag",
+        "ician"
+       ]
+      }
+     },
+     {
+      "item": "llama",
+      "reason": "several tokens",
+      "target": "llama",
+      "item_split": {
+       "ids": [
+        303,
+        4130,
+        81
+       ],
+       "pieces": [
+        " l",
+        "lam",
+        "a"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        303,
+        4130,
+        81
+       ],
+       "pieces": [
+        " l",
+        "lam",
+        "a"
+       ]
+      }
+     },
+     {
+      "item": "zipper",
+      "reason": "several tokens",
+      "target": "zipper",
+      "item_split": {
+       "ids": [
+        1892,
+        24185
+       ],
+       "pieces": [
+        " z",
+        "ipper"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1892,
+        24185
+       ],
+       "pieces": [
+        " z",
+        "ipper"
+       ]
+      }
+     },
+     {
+      "item": "mop",
+      "reason": "several tokens",
+      "target": "mop",
+      "item_split": {
+       "ids": [
+        283,
+        371
+       ],
+       "pieces": [
+        " m",
+        "op"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        283,
+        371
+       ],
+       "pieces": [
+        " m",
+        "op"
+       ]
+      }
+     },
+     {
+      "item": "suitcase",
+      "reason": "several tokens",
+      "target": "suitcase",
+      "item_split": {
+       "ids": [
+        9066,
+        7544
+       ],
+       "pieces": [
+        " suit",
+        "case"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        9066,
+        7544
+       ],
+       "pieces": [
+        " suit",
+        "case"
+       ]
+      }
+     },
+     {
+      "item": "burger",
+      "reason": "several tokens",
+      "target": "burger",
+      "item_split": {
+       "ids": [
+        3286,
+        2008
+       ],
+       "pieces": [
+        " bur",
+        "ger"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        3286,
+        2008
+       ],
+       "pieces": [
+        " bur",
+        "ger"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null
+   },
+   "both": {
+    "admissible": 188,
+    "eligible_by_type": {
+     "occupation": 33,
+     "animal": 39,
+     "object": 37,
+     "place": 40,
+     "food": 39
+    },
+    "rejected": [
+     "plumber",
+     "barber",
+     "banker",
+     "cashier",
+     "waiter",
+     "courier",
+     "magician",
+     "llama",
+     "zipper",
+     "mop",
+     "suitcase",
+     "burger"
+    ],
+    "passes": true,
+    "error": null,
+    "used_by_module": {
+     "before_screen": 188,
+     "by_type": {
+      "occupation": [
+       "mechanic",
+       "dentist",
+       "pilot",
+       "baker",
+       "nurse",
+       "judge",
+       "lawyer",
+       "tailor",
+       "soldier",
+       "sailor",
+       "farmer",
+       "miner",
+       "actor",
+       "singer",
+       "dancer",
+       "author",
+       "poet",
+       "editor",
+       "reporter",
+       "photographer",
+       "architect",
+       "astronaut",
+       "surgeon",
+       "pharmacist",
+       "nun",
+       "teacher",
+       "pope",
+       "referee",
+       "guard",
+       "detective",
+       "chef",
+       "butcher",
+       "clown"
+      ],
+      "animal": [
+       "horse",
+       "crab",
+       "elephant",
+       "monkey",
+       "seal",
+       "lion",
+       "tiger",
+       "leopard",
+       "mole",
+       "wolf",
+       "fox",
+       "mouse",
+       "panda",
+       "lobster",
+       "spider",
+       "camel",
+       "slug",
+       "goat",
+       "sheep",
+       "pig",
+       "cow",
+       "deer",
+       "bee",
+       "rabbit",
+       "squirrel",
+       "shark",
+       "squid",
+       "lizard",
+       "whale",
+       "dolphin",
+       "worm",
+       "ant",
+       "moth",
+       "flea",
+       "salmon",
+       "buffalo",
+       "turtle",
+       "frog",
+       "snake"
+      ],
+      "object": [
+       "hammer",
+       "bucket",
+       "drill",
+       "wrench",
+       "kettle",
+       "pencil",
+       "needle",
+       "rake",
+       "shovel",
+       "ladder",
+       "anchor",
+       "compass",
+       "clock",
+       "mirror",
+       "comb",
+       "razor",
+       "towel",
+       "pillow",
+       "blanket",
+       "curtain",
+       "umbrella",
+       "wallet",
+       "envelope",
+       "stamp",
+       "candle",
+       "lantern",
+       "battery",
+       "magnet",
+       "bell",
+       "whistle",
+       "balloon",
+       "spoon",
+       "helmet",
+       "glove",
+       "vase",
+       "belt",
+       "button"
+      ],
+      "place": [
+       "library",
+       "hospital",
+       "school",
+       "museum",
+       "theater",
+       "cinema",
+       "stadium",
+       "airport",
+       "station",
+       "harbor",
+       "factory",
+       "warehouse",
+       "zoo",
+       "barn",
+       "hotel",
+       "prison",
+       "castle",
+       "palace",
+       "temple",
+       "church",
+       "mosque",
+       "monastery",
+       "quarry",
+       "garage",
+       "embassy",
+       "forest",
+       "desert",
+       "island",
+       "beach",
+       "cave",
+       "valley",
+       "canyon",
+       "mountain",
+       "volcano",
+       "glacier",
+       "oasis",
+       "swamp",
+       "tunnel",
+       "bridge",
+       "cemetery"
+      ],
+      "food": [
+       "bread",
+       "rice",
+       "pasta",
+       "pizza",
+       "soup",
+       "salad",
+       "sandwich",
+       "sausage",
+       "steak",
+       "bacon",
+       "garlic",
+       "cheese",
+       "butter",
+       "yogurt",
+       "cream",
+       "honey",
+       "sugar",
+       "salt",
+       "flour",
+       "ginger",
+       "cereal",
+       "popcorn",
+       "chocolate",
+       "candy",
+       "cookie",
+       "cake",
+       "pie",
+       "carrot",
+       "cabbage",
+       "mushroom",
+       "broccoli",
+       "pickle",
+       "jam",
+       "mustard",
+       "peanut",
+       "almond",
+       "pudding",
+       "tofu",
+       "sushi"
+      ]
+     }
+    },
+    "matches_two_backend_token_filter": true
+   }
+  },
+  "categories": {
+   "n_candidates": 280,
+   "minimum": {
+    "categories": 10,
+    "exemplars_per_category": 10
+   },
+   "minimum_source": "concept_bridge.py:328, concept_bridge.py:341",
+   "sender": {
+    "admissible": 242,
+    "eligible_by_type": {
+     "bird": 17,
+     "fruit": 19,
+     "vehicle": 15,
+     "garment": 13,
+     "sport": 19,
+     "number": 18,
+     "furniture": 14,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 15,
+     "shape": 20,
+     "fabric": 14
+    },
+    "rejected": [
+     {
+      "item": "robin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        3453,
+        254
+       ],
+       "pieces": [
+        " rob",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "tern",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        252,
+        869
+       ],
+       "pieces": [
+        " t",
+        "ern"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "martin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        11708,
+        254
+       ],
+       "pieces": [
+        " mart",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "raspberry",
+      "reason": "several tokens",
+      "target": "fruit",
+      "item_split": {
+       "ids": [
+        412,
+        25625
+       ],
+       "pieces": [
+        " r",
+        "aspberry"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4354
+       ],
+       "pieces": [
+        " fruit"
+       ]
+      }
+     },
+     {
+      "item": "scooter",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        45433,
+        259
+       ],
+       "pieces": [
+        " scoot",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "jeep",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        16718,
+        534
+       ],
+       "pieces": [
+        " je",
+        "ep"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sedan",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        6269,
+        276
+       ],
+       "pieces": [
+        " sed",
+        "an"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "yacht",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        329,
+        25844
+       ],
+       "pieces": [
+        " y",
+        "acht"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "tanker",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        7837,
+        259
+       ],
+       "pieces": [
+        " tank",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sweater",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        3942,
+        571
+       ],
+       "pieces": [
+        " swe",
+        "ater"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "scarf",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        10228,
+        86
+       ],
+       "pieces": [
+        " scar",
+        "f"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "blouse",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        754,
+        1368
+       ],
+       "pieces": [
+        " bl",
+        "ouse"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "gown",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        310,
+        845
+       ],
+       "pieces": [
+        " g",
+        "own"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "bikini",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1632,
+        91,
+        6538
+       ],
+       "pieces": [
+        " bi",
+        "k",
+        "ini"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "hoodie",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        25533,
+        519
+       ],
+       "pieces": [
+        " hood",
+        "ie"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "cape",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1020,
+        432
+       ],
+       "pieces": [
+        " ca",
+        "pe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "softball",
+      "reason": "several tokens",
+      "target": "sport",
+      "item_split": {
+       "ids": [
+        2375,
+        5140
+       ],
+       "pieces": [
+        " soft",
+        "ball"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        7807
+       ],
+       "pieces": [
+        " sport"
+       ]
+      }
+     },
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        3772
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        20992
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sofa",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        588,
+        12155
+       ],
+       "pieces": [
+        " so",
+        "fa"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "cupboard",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        7118,
+        4265
+       ],
+       "pieces": [
+        " cup",
+        "board"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "wardrobe",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        18729,
+        35055
+       ],
+       "pieces": [
+        " ward",
+        "robe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "buffet",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        8956,
+        305
+       ],
+       "pieces": [
+        " buff",
+        "et"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        48238
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "rocker",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        4022,
+        259
+       ],
+       "pieces": [
+        " rock",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        20933
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        27783
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "espresso",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        1599,
+        45754
+       ],
+       "pieces": [
+        " es",
+        "presso"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "vodka",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        386,
+        350,
+        6335
+       ],
+       "pieces": [
+        " v",
+        "od",
+        "ka"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cola",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        664,
+        81
+       ],
+       "pieces": [
+        " col",
+        "a"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "champagne",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        12416,
+        25185
+       ],
+       "pieces": [
+        " champ",
+        "agne"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "bourbon",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        278,
+        461,
+        2403
+       ],
+       "pieces": [
+        " b",
+        "our",
+        "bon"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        9397
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "denim",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        4017,
+        306
+       ],
+       "pieces": [
+        " den",
+        "im"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "satin",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        2643,
+        254
+       ],
+       "pieces": [
+        " sat",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "fleece",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        16360,
+        319
+       ],
+       "pieces": [
+        " flee",
+        "ce"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "suede",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        393,
+        16243
+       ],
+       "pieces": [
+        " su",
+        "ede"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "jersey",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        31415,
+        7450
+       ],
+       "pieces": [
+        " jer",
+        "sey"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "receiver": {
+    "admissible": 242,
+    "eligible_by_type": {
+     "bird": 17,
+     "fruit": 19,
+     "vehicle": 15,
+     "garment": 13,
+     "sport": 19,
+     "number": 18,
+     "furniture": 14,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 15,
+     "shape": 20,
+     "fabric": 14
+    },
+    "rejected": [
+     {
+      "item": "robin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        3453,
+        254
+       ],
+       "pieces": [
+        " rob",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "tern",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        252,
+        869
+       ],
+       "pieces": [
+        " t",
+        "ern"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "martin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        11708,
+        254
+       ],
+       "pieces": [
+        " mart",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "raspberry",
+      "reason": "several tokens",
+      "target": "fruit",
+      "item_split": {
+       "ids": [
+        412,
+        25625
+       ],
+       "pieces": [
+        " r",
+        "aspberry"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4354
+       ],
+       "pieces": [
+        " fruit"
+       ]
+      }
+     },
+     {
+      "item": "scooter",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        45433,
+        259
+       ],
+       "pieces": [
+        " scoot",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "jeep",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        16718,
+        534
+       ],
+       "pieces": [
+        " je",
+        "ep"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sedan",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        6269,
+        276
+       ],
+       "pieces": [
+        " sed",
+        "an"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "yacht",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        329,
+        25844
+       ],
+       "pieces": [
+        " y",
+        "acht"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "tanker",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        7837,
+        259
+       ],
+       "pieces": [
+        " tank",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sweater",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        3942,
+        571
+       ],
+       "pieces": [
+        " swe",
+        "ater"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "scarf",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        10228,
+        86
+       ],
+       "pieces": [
+        " scar",
+        "f"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "blouse",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        754,
+        1368
+       ],
+       "pieces": [
+        " bl",
+        "ouse"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "gown",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        310,
+        845
+       ],
+       "pieces": [
+        " g",
+        "own"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "bikini",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1632,
+        91,
+        6538
+       ],
+       "pieces": [
+        " bi",
+        "k",
+        "ini"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "hoodie",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        25533,
+        519
+       ],
+       "pieces": [
+        " hood",
+        "ie"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "cape",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1020,
+        432
+       ],
+       "pieces": [
+        " ca",
+        "pe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "softball",
+      "reason": "several tokens",
+      "target": "sport",
+      "item_split": {
+       "ids": [
+        2375,
+        5140
+       ],
+       "pieces": [
+        " soft",
+        "ball"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        7807
+       ],
+       "pieces": [
+        " sport"
+       ]
+      }
+     },
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        3772
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        20992
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sofa",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        588,
+        12155
+       ],
+       "pieces": [
+        " so",
+        "fa"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "cupboard",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        7118,
+        4265
+       ],
+       "pieces": [
+        " cup",
+        "board"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "wardrobe",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        18729,
+        35055
+       ],
+       "pieces": [
+        " ward",
+        "robe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "buffet",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        8956,
+        305
+       ],
+       "pieces": [
+        " buff",
+        "et"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        48238
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "rocker",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        4022,
+        259
+       ],
+       "pieces": [
+        " rock",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        20933
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        27783
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "espresso",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        1599,
+        45754
+       ],
+       "pieces": [
+        " es",
+        "presso"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "vodka",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        386,
+        350,
+        6335
+       ],
+       "pieces": [
+        " v",
+        "od",
+        "ka"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cola",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        664,
+        81
+       ],
+       "pieces": [
+        " col",
+        "a"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "champagne",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        12416,
+        25185
+       ],
+       "pieces": [
+        " champ",
+        "agne"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "bourbon",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        278,
+        461,
+        2403
+       ],
+       "pieces": [
+        " b",
+        "our",
+        "bon"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        9397
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "denim",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        4017,
+        306
+       ],
+       "pieces": [
+        " den",
+        "im"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "satin",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        2643,
+        254
+       ],
+       "pieces": [
+        " sat",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "fleece",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        16360,
+        319
+       ],
+       "pieces": [
+        " flee",
+        "ce"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "suede",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        393,
+        16243
+       ],
+       "pieces": [
+        " su",
+        "ede"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "jersey",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        31415,
+        7450
+       ],
+       "pieces": [
+        " jer",
+        "sey"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "both": {
+    "admissible": 242,
+    "eligible_by_type": {
+     "bird": 17,
+     "fruit": 19,
+     "vehicle": 15,
+     "garment": 13,
+     "sport": 19,
+     "number": 18,
+     "furniture": 14,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 15,
+     "shape": 20,
+     "fabric": 14
+    },
+    "rejected": [
+     "robin",
+     "tern",
+     "martin",
+     "raspberry",
+     "scooter",
+     "jeep",
+     "sedan",
+     "yacht",
+     "tanker",
+     "sweater",
+     "scarf",
+     "blouse",
+     "gown",
+     "bikini",
+     "hoodie",
+     "cape",
+     "softball",
+     "ten",
+     "sixty",
+     "sofa",
+     "cupboard",
+     "wardrobe",
+     "buffet",
+     "vanity",
+     "rocker",
+     "brass",
+     "titanium",
+     "espresso",
+     "vodka",
+     "cola",
+     "champagne",
+     "bourbon",
+     "cotton",
+     "denim",
+     "satin",
+     "fleece",
+     "suede",
+     "jersey"
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14,
+    "used_by_module": {
+     "before_screen": 144,
+     "by_type": {
+      "bird": [
+       "duck",
+       "eagle",
+       "pigeon",
+       "crow",
+       "goose",
+       "chicken",
+       "turkey",
+       "hawk",
+       "dove",
+       "owl",
+       "hen",
+       "crane"
+      ],
+      "fruit": [
+       "apple",
+       "banana",
+       "strawberry",
+       "grape",
+       "lemon",
+       "peach",
+       "pear",
+       "cherry",
+       "mango",
+       "plum",
+       "pineapple",
+       "coconut"
+      ],
+      "vehicle": [
+       "bus",
+       "truck",
+       "taxi",
+       "bicycle",
+       "van",
+       "tractor",
+       "ambulance",
+       "motorcycle",
+       "tram",
+       "wagon",
+       "helicopter",
+       "ferry"
+      ],
+      "garment": [
+       "coat",
+       "jacket",
+       "dress",
+       "skirt",
+       "jeans",
+       "trousers",
+       "vest",
+       "cloak",
+       "shorts",
+       "socks",
+       "bra",
+       "pants"
+      ],
+      "sport": [
+       "football",
+       "soccer",
+       "tennis",
+       "basketball",
+       "hockey",
+       "baseball",
+       "golf",
+       "rugby",
+       "volleyball",
+       "boxing",
+       "swimming",
+       "skiing"
+      ],
+      "number": [
+       "seven",
+       "eight",
+       "five",
+       "six",
+       "four",
+       "three",
+       "twelve",
+       "nine",
+       "eleven",
+       "fifteen",
+       "twenty",
+       "fifty"
+      ],
+      "furniture": [
+       "chair",
+       "desk",
+       "table",
+       "bed",
+       "couch",
+       "cabinet",
+       "shelf",
+       "bench",
+       "stool",
+       "chest",
+       "crib",
+       "cot"
+      ],
+      "metal": [
+       "gold",
+       "silver",
+       "copper",
+       "iron",
+       "aluminum",
+       "steel",
+       "zinc",
+       "nickel",
+       "platinum",
+       "manganese",
+       "chromium",
+       "magnesium"
+      ],
+      "emotion": [
+       "joy",
+       "fear",
+       "anger",
+       "sadness",
+       "love",
+       "grief",
+       "shame",
+       "pride",
+       "disgust",
+       "envy",
+       "delight",
+       "jealousy"
+      ],
+      "discipline": [
+       "physics",
+       "chemistry",
+       "biology",
+       "mathematics",
+       "economics",
+       "history",
+       "psychology",
+       "sociology",
+       "philosophy",
+       "astronomy",
+       "geography",
+       "engineering"
+      ],
+      "disease": [
+       "diabetes",
+       "cancer",
+       "asthma",
+       "malaria",
+       "arthritis",
+       "influenza",
+       "tuberculosis",
+       "pneumonia",
+       "hepatitis",
+       "measles",
+       "dementia",
+       "epilepsy"
+      ],
+      "beverage": [
+       "coffee",
+       "tea",
+       "beer",
+       "wine",
+       "soda",
+       "cider",
+       "rum",
+       "whiskey",
+       "gin",
+       "juice",
+       "cocktail",
+       "cocoa"
+      ]
+     }
+    },
+    "matches_two_backend_token_filter": true
+   }
+  },
+  "categories_holdout": {
+   "n_candidates": 280,
+   "minimum": {
+    "categories": 12,
+    "exemplars_per_category": 10
+   },
+   "minimum_source": "concept_bridge.py:327, concept_bridge.py:341",
+   "exact_categories_in_split": {
+    "value": 12,
+    "source": "concept_bridge.py:492"
+   },
+   "sender": {
+    "admissible": 242,
+    "eligible_by_type": {
+     "bird": 17,
+     "fruit": 19,
+     "vehicle": 15,
+     "garment": 13,
+     "sport": 19,
+     "number": 18,
+     "furniture": 14,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 15,
+     "shape": 20,
+     "fabric": 14
+    },
+    "rejected": [
+     {
+      "item": "robin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        3453,
+        254
+       ],
+       "pieces": [
+        " rob",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "tern",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        252,
+        869
+       ],
+       "pieces": [
+        " t",
+        "ern"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "martin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        11708,
+        254
+       ],
+       "pieces": [
+        " mart",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "raspberry",
+      "reason": "several tokens",
+      "target": "fruit",
+      "item_split": {
+       "ids": [
+        412,
+        25625
+       ],
+       "pieces": [
+        " r",
+        "aspberry"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4354
+       ],
+       "pieces": [
+        " fruit"
+       ]
+      }
+     },
+     {
+      "item": "scooter",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        45433,
+        259
+       ],
+       "pieces": [
+        " scoot",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "jeep",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        16718,
+        534
+       ],
+       "pieces": [
+        " je",
+        "ep"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sedan",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        6269,
+        276
+       ],
+       "pieces": [
+        " sed",
+        "an"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "yacht",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        329,
+        25844
+       ],
+       "pieces": [
+        " y",
+        "acht"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "tanker",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        7837,
+        259
+       ],
+       "pieces": [
+        " tank",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sweater",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        3942,
+        571
+       ],
+       "pieces": [
+        " swe",
+        "ater"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "scarf",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        10228,
+        86
+       ],
+       "pieces": [
+        " scar",
+        "f"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "blouse",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        754,
+        1368
+       ],
+       "pieces": [
+        " bl",
+        "ouse"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "gown",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        310,
+        845
+       ],
+       "pieces": [
+        " g",
+        "own"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "bikini",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1632,
+        91,
+        6538
+       ],
+       "pieces": [
+        " bi",
+        "k",
+        "ini"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "hoodie",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        25533,
+        519
+       ],
+       "pieces": [
+        " hood",
+        "ie"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "cape",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1020,
+        432
+       ],
+       "pieces": [
+        " ca",
+        "pe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "softball",
+      "reason": "several tokens",
+      "target": "sport",
+      "item_split": {
+       "ids": [
+        2375,
+        5140
+       ],
+       "pieces": [
+        " soft",
+        "ball"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        7807
+       ],
+       "pieces": [
+        " sport"
+       ]
+      }
+     },
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        3772
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        20992
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sofa",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        588,
+        12155
+       ],
+       "pieces": [
+        " so",
+        "fa"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "cupboard",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        7118,
+        4265
+       ],
+       "pieces": [
+        " cup",
+        "board"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "wardrobe",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        18729,
+        35055
+       ],
+       "pieces": [
+        " ward",
+        "robe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "buffet",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        8956,
+        305
+       ],
+       "pieces": [
+        " buff",
+        "et"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        48238
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "rocker",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        4022,
+        259
+       ],
+       "pieces": [
+        " rock",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        20933
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        27783
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "espresso",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        1599,
+        45754
+       ],
+       "pieces": [
+        " es",
+        "presso"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "vodka",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        386,
+        350,
+        6335
+       ],
+       "pieces": [
+        " v",
+        "od",
+        "ka"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cola",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        664,
+        81
+       ],
+       "pieces": [
+        " col",
+        "a"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "champagne",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        12416,
+        25185
+       ],
+       "pieces": [
+        " champ",
+        "agne"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "bourbon",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        278,
+        461,
+        2403
+       ],
+       "pieces": [
+        " b",
+        "our",
+        "bon"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        9397
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "denim",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        4017,
+        306
+       ],
+       "pieces": [
+        " den",
+        "im"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "satin",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        2643,
+        254
+       ],
+       "pieces": [
+        " sat",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "fleece",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        16360,
+        319
+       ],
+       "pieces": [
+        " flee",
+        "ce"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "suede",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        393,
+        16243
+       ],
+       "pieces": [
+        " su",
+        "ede"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "jersey",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        31415,
+        7450
+       ],
+       "pieces": [
+        " jer",
+        "sey"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "receiver": {
+    "admissible": 242,
+    "eligible_by_type": {
+     "bird": 17,
+     "fruit": 19,
+     "vehicle": 15,
+     "garment": 13,
+     "sport": 19,
+     "number": 18,
+     "furniture": 14,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 15,
+     "shape": 20,
+     "fabric": 14
+    },
+    "rejected": [
+     {
+      "item": "robin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        3453,
+        254
+       ],
+       "pieces": [
+        " rob",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "tern",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        252,
+        869
+       ],
+       "pieces": [
+        " t",
+        "ern"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "martin",
+      "reason": "several tokens",
+      "target": "bird",
+      "item_split": {
+       "ids": [
+        11708,
+        254
+       ],
+       "pieces": [
+        " mart",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5615
+       ],
+       "pieces": [
+        " bird"
+       ]
+      }
+     },
+     {
+      "item": "raspberry",
+      "reason": "several tokens",
+      "target": "fruit",
+      "item_split": {
+       "ids": [
+        412,
+        25625
+       ],
+       "pieces": [
+        " r",
+        "aspberry"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4354
+       ],
+       "pieces": [
+        " fruit"
+       ]
+      }
+     },
+     {
+      "item": "scooter",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        45433,
+        259
+       ],
+       "pieces": [
+        " scoot",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "jeep",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        16718,
+        534
+       ],
+       "pieces": [
+        " je",
+        "ep"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sedan",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        6269,
+        276
+       ],
+       "pieces": [
+        " sed",
+        "an"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "yacht",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        329,
+        25844
+       ],
+       "pieces": [
+        " y",
+        "acht"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "tanker",
+      "reason": "several tokens",
+      "target": "vehicle",
+      "item_split": {
+       "ids": [
+        7837,
+        259
+       ],
+       "pieces": [
+        " tank",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        5756
+       ],
+       "pieces": [
+        " vehicle"
+       ]
+      }
+     },
+     {
+      "item": "sweater",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        3942,
+        571
+       ],
+       "pieces": [
+        " swe",
+        "ater"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "scarf",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        10228,
+        86
+       ],
+       "pieces": [
+        " scar",
+        "f"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "blouse",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        754,
+        1368
+       ],
+       "pieces": [
+        " bl",
+        "ouse"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "gown",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        310,
+        845
+       ],
+       "pieces": [
+        " g",
+        "own"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "bikini",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1632,
+        91,
+        6538
+       ],
+       "pieces": [
+        " bi",
+        "k",
+        "ini"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "hoodie",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        25533,
+        519
+       ],
+       "pieces": [
+        " hood",
+        "ie"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "cape",
+      "reason": "several tokens",
+      "target": "garment",
+      "item_split": {
+       "ids": [
+        1020,
+        432
+       ],
+       "pieces": [
+        " ca",
+        "pe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        25196
+       ],
+       "pieces": [
+        " garment"
+       ]
+      }
+     },
+     {
+      "item": "softball",
+      "reason": "several tokens",
+      "target": "sport",
+      "item_split": {
+       "ids": [
+        2375,
+        5140
+       ],
+       "pieces": [
+        " soft",
+        "ball"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        7807
+       ],
+       "pieces": [
+        " sport"
+       ]
+      }
+     },
+     {
+      "item": "ten",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        3772
+       ],
+       "pieces": [
+        " ten"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sixty",
+      "reason": "prefix, decode or id conflict",
+      "target": "number",
+      "item_split": {
+       "ids": [
+        20992
+       ],
+       "pieces": [
+        " sixty"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        1230
+       ],
+       "pieces": [
+        " number"
+       ]
+      }
+     },
+     {
+      "item": "sofa",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        588,
+        12155
+       ],
+       "pieces": [
+        " so",
+        "fa"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "cupboard",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        7118,
+        4265
+       ],
+       "pieces": [
+        " cup",
+        "board"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "wardrobe",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        18729,
+        35055
+       ],
+       "pieces": [
+        " ward",
+        "robe"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "buffet",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        8956,
+        305
+       ],
+       "pieces": [
+        " buff",
+        "et"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "vanity",
+      "reason": "prefix, decode or id conflict",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        48238
+       ],
+       "pieces": [
+        " vanity"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "rocker",
+      "reason": "several tokens",
+      "target": "furniture",
+      "item_split": {
+       "ids": [
+        4022,
+        259
+       ],
+       "pieces": [
+        " rock",
+        "er"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        12122
+       ],
+       "pieces": [
+        " furniture"
+       ]
+      }
+     },
+     {
+      "item": "brass",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        20933
+       ],
+       "pieces": [
+        " brass"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "titanium",
+      "reason": "prefix, decode or id conflict",
+      "target": "metal",
+      "item_split": {
+       "ids": [
+        27783
+       ],
+       "pieces": [
+        " titanium"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        4718
+       ],
+       "pieces": [
+        " metal"
+       ]
+      }
+     },
+     {
+      "item": "espresso",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        1599,
+        45754
+       ],
+       "pieces": [
+        " es",
+        "presso"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "vodka",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        386,
+        350,
+        6335
+       ],
+       "pieces": [
+        " v",
+        "od",
+        "ka"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cola",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        664,
+        81
+       ],
+       "pieces": [
+        " col",
+        "a"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "champagne",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        12416,
+        25185
+       ],
+       "pieces": [
+        " champ",
+        "agne"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "bourbon",
+      "reason": "several tokens",
+      "target": "beverage",
+      "item_split": {
+       "ids": [
+        278,
+        461,
+        2403
+       ],
+       "pieces": [
+        " b",
+        "our",
+        "bon"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        21709
+       ],
+       "pieces": [
+        " beverage"
+       ]
+      }
+     },
+     {
+      "item": "cotton",
+      "reason": "prefix, decode or id conflict",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        9397
+       ],
+       "pieces": [
+        " cotton"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "denim",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        4017,
+        306
+       ],
+       "pieces": [
+        " den",
+        "im"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "satin",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        2643,
+        254
+       ],
+       "pieces": [
+        " sat",
+        "in"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "fleece",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        16360,
+        319
+       ],
+       "pieces": [
+        " flee",
+        "ce"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "suede",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        393,
+        16243
+       ],
+       "pieces": [
+        " su",
+        "ede"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     },
+     {
+      "item": "jersey",
+      "reason": "several tokens",
+      "target": "fabric",
+      "item_split": {
+       "ids": [
+        31415,
+        7450
+       ],
+       "pieces": [
+        " jer",
+        "sey"
+       ]
+      },
+      "target_split": {
+       "ids": [
+        6913
+       ],
+       "pieces": [
+        " fabric"
+       ]
+      }
+     }
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14
+   },
+   "both": {
+    "admissible": 242,
+    "eligible_by_type": {
+     "bird": 17,
+     "fruit": 19,
+     "vehicle": 15,
+     "garment": 13,
+     "sport": 19,
+     "number": 18,
+     "furniture": 14,
+     "metal": 18,
+     "emotion": 20,
+     "discipline": 20,
+     "disease": 20,
+     "beverage": 15,
+     "shape": 20,
+     "fabric": 14
+    },
+    "rejected": [
+     "robin",
+     "tern",
+     "martin",
+     "raspberry",
+     "scooter",
+     "jeep",
+     "sedan",
+     "yacht",
+     "tanker",
+     "sweater",
+     "scarf",
+     "blouse",
+     "gown",
+     "bikini",
+     "hoodie",
+     "cape",
+     "softball",
+     "ten",
+     "sixty",
+     "sofa",
+     "cupboard",
+     "wardrobe",
+     "buffet",
+     "vanity",
+     "rocker",
+     "brass",
+     "titanium",
+     "espresso",
+     "vodka",
+     "cola",
+     "champagne",
+     "bourbon",
+     "cotton",
+     "denim",
+     "satin",
+     "fleece",
+     "suede",
+     "jersey"
+    ],
+    "passes": true,
+    "error": null,
+    "categories_with_enough_exemplars": 14,
+    "used_by_module": {
+     "before_screen": 144,
+     "by_type": {
+      "bird": [
+       "duck",
+       "eagle",
+       "pigeon",
+       "crow",
+       "goose",
+       "chicken",
+       "turkey",
+       "hawk",
+       "dove",
+       "owl",
+       "hen",
+       "crane"
+      ],
+      "fruit": [
+       "apple",
+       "banana",
+       "strawberry",
+       "grape",
+       "lemon",
+       "peach",
+       "pear",
+       "cherry",
+       "mango",
+       "plum",
+       "pineapple",
+       "coconut"
+      ],
+      "vehicle": [
+       "bus",
+       "truck",
+       "taxi",
+       "bicycle",
+       "van",
+       "tractor",
+       "ambulance",
+       "motorcycle",
+       "tram",
+       "wagon",
+       "helicopter",
+       "ferry"
+      ],
+      "garment": [
+       "coat",
+       "jacket",
+       "dress",
+       "skirt",
+       "jeans",
+       "trousers",
+       "vest",
+       "cloak",
+       "shorts",
+       "socks",
+       "bra",
+       "pants"
+      ],
+      "sport": [
+       "football",
+       "soccer",
+       "tennis",
+       "basketball",
+       "hockey",
+       "baseball",
+       "golf",
+       "rugby",
+       "volleyball",
+       "boxing",
+       "swimming",
+       "skiing"
+      ],
+      "number": [
+       "seven",
+       "eight",
+       "five",
+       "six",
+       "four",
+       "three",
+       "twelve",
+       "nine",
+       "eleven",
+       "fifteen",
+       "twenty",
+       "fifty"
+      ],
+      "furniture": [
+       "chair",
+       "desk",
+       "table",
+       "bed",
+       "couch",
+       "cabinet",
+       "shelf",
+       "bench",
+       "stool",
+       "chest",
+       "crib",
+       "cot"
+      ],
+      "metal": [
+       "gold",
+       "silver",
+       "copper",
+       "iron",
+       "aluminum",
+       "steel",
+       "zinc",
+       "nickel",
+       "platinum",
+       "manganese",
+       "chromium",
+       "magnesium"
+      ],
+      "emotion": [
+       "joy",
+       "fear",
+       "anger",
+       "sadness",
+       "love",
+       "grief",
+       "shame",
+       "pride",
+       "disgust",
+       "envy",
+       "delight",
+       "jealousy"
+      ],
+      "discipline": [
+       "physics",
+       "chemistry",
+       "biology",
+       "mathematics",
+       "economics",
+       "history",
+       "psychology",
+       "sociology",
+       "philosophy",
+       "astronomy",
+       "geography",
+       "engineering"
+      ],
+      "disease": [
+       "diabetes",
+       "cancer",
+       "asthma",
+       "malaria",
+       "arthritis",
+       "influenza",
+       "tuberculosis",
+       "pneumonia",
+       "hepatitis",
+       "measles",
+       "dementia",
+       "epilepsy"
+      ],
+      "beverage": [
+       "coffee",
+       "tea",
+       "beer",
+       "wine",
+       "soda",
+       "cider",
+       "rum",
+       "whiskey",
+       "gin",
+       "juice",
+       "cocktail",
+       "cocoa"
+      ]
+     }
+    },
+    "matches_two_backend_token_filter": true
+   }
+  },
+  "lexicon": {
+   "minimum": 2048,
+   "minimum_source": "concept_bridge.py:654 (size is --lexicon-size, 2048 in the published run)",
+   "sender": {
+    "admissible": 18656,
+    "passes": true,
+    "sample_sha256": "d1831a4d11a5c28641ce1632797826f87b85fc56ca32dfef5cf7f8e7090c58bb"
+   },
+   "receiver": {
+    "admissible": 18656,
+    "passes": true,
+    "sample_sha256": "d1831a4d11a5c28641ce1632797826f87b85fc56ca32dfef5cf7f8e7090c58bb"
+   },
+   "both": {
+    "admissible": 18656,
+    "sender_only": 0,
+    "receiver_only": 0,
+    "passes": true
+   }
+  }
+ }
+}
