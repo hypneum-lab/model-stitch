@@ -96,6 +96,13 @@ HELD_OUT_CATEGORY_GUIDE = (
 )
 
 
+PAIR_NOTE = (
+    " A non-default block option is active: the preference for A and the S11 control named above "
+    "describe the pilot pair. Read the control block from pair_blocks and the floor from the "
+    "measured no_message_modal_label of each regime."
+)
+
+
 @dataclass(frozen=True)
 class Config:
     task: str
@@ -125,6 +132,12 @@ class Config:
     sites: tuple | None = None
     category_folds: str = "random"
     lexicon_size: int = 0
+    open_blocks: bool = False
+    control_sender_layer: int = 11
+
+    @property
+    def pair_options(self):
+        return self.open_blocks or self.control_sender_layer != Config.control_sender_layer
 
     def validate(self):
         if self.keyword_alphas is not None:
@@ -169,12 +182,19 @@ class Config:
             self.lexical_folds or self.keyword_baseline or self.lexical_seed_count is not None
         ) and self.task != "described":
             raise ValueError("Lexical options require the described task")
-        for layers, allowed in (
-            (self.sender_layers, (11, 17, 21)),
-            (self.target_layers, (0, "embed")),
+        for layers, allowed, opened in (
+            (self.sender_layers, (11, 17, 21), self.open_blocks),
+            (self.target_layers, (0, "embed"), False),
         ):
-            if not layers or len(set(layers)) != len(layers) or set(layers) - set(allowed):
+            unknown = (
+                any(not isinstance(k, int) or k < 0 for k in layers)
+                if opened
+                else set(layers) - set(allowed)
+            )
+            if not layers or len(set(layers)) != len(layers) or unknown:
                 raise ValueError(f"Invalid layers {layers}")
+        if not isinstance(self.control_sender_layer, int) or self.control_sender_layer < 0:
+            raise ValueError(f"Invalid control sender layer {self.control_sender_layer}")
         if not all(
             re.fullmatch(r"[a-fA-F0-9]{40}", r) for r in (self.receiver_rev, self.sender_rev)
         ):
@@ -200,6 +220,37 @@ def require_new(c):
     for p in output_paths(c):
         if p.exists() or p.is_symlink():
             raise FileExistsError(p)
+
+
+def check_blocks(c, receiver, sender):
+    for role, backend, blocks in (
+        ("sender", sender, c.sender_layers),
+        ("control sender", sender, (c.control_sender_layer,)),
+        ("target", receiver, c.target_layers),
+    ):
+        for k in blocks:
+            if k != "embed" and k >= len(backend.blocks):
+                raise ValueError(
+                    f"Requested {role} block {k} does not exist: "
+                    f"the model has {len(backend.blocks)} blocks"
+                )
+
+
+def captured_sender_layers(c):
+    return tuple(dict.fromkeys((*c.sender_layers, c.control_sender_layer)))
+
+
+def item_counts(ds):
+    return {"total": len(ds.items), "by_type": dict(Counter(i.kind for i in ds.items))}
+
+
+def modal_label(games):
+    predicted = np.concatenate([g.shared["no_message"] for g in games])[:, 0].astype(int)
+    counts = np.bincount(predicted, minlength=len(episodes.LABELS))
+    return {
+        "label": episodes.LABELS[int(counts.argmax())],
+        "counts": dict(zip(episodes.LABELS, counts.tolist(), strict=True)),
+    }
 
 
 @dataclass(frozen=True)
@@ -698,7 +749,7 @@ def capture_states(c, ds, receiver, sender, audit, inventory=None):
     samples = list(dict.fromkeys([*first_by_type.values(), *range(len(ds.items))]))[:5]
     if ds.described:
         audit["last_content_word_site"] = {item.key: {} for item in ds.items}
-    layers = tuple(dict.fromkeys((*c.sender_layers, 11)))
+    layers = captured_sender_layers(c)
     targets = tuple(dict.fromkeys((0, *c.target_layers, "embed")))
     spell = (
         {i.target: spellings(sender.tokenizer, i.target) for i in ds.items} if ds.described else {}
@@ -864,13 +915,14 @@ def capture_states(c, ds, receiver, sender, audit, inventory=None):
 
 def cells(c, ds, regime):
     site = next(iter(ds.sites))
+    control = c.control_sender_layer
     if regime == "seen_descriptions":
-        return [(site, 11, "embed")]
+        return [(site, control, "embed")]
     grid = [
         (s, k, t) for s in (c.sites or ds.sites) for k in c.sender_layers for t in c.target_layers
     ]
-    if regime == "seen_exemplars" and (site, 11, "embed") not in grid:
-        grid.append((site, 11, "embed"))
+    if regime == "seen_exemplars" and (site, control, "embed") not in grid:
+        grid.append((site, control, "embed"))
     return grid
 
 
@@ -1486,10 +1538,16 @@ def save(path, result, mode="w"):
 def run_concept_bridge(c, receiver, sender, stimuli=None):
     c.validate()
     require_new(c)
+    check_blocks(c, receiver, sender)
     data.validate()
+    recorded = asdict(c)
+    # Block options left at their default stay out of the output.
+    for name in ("open_blocks", "control_sender_layer"):
+        if recorded[name] == getattr(Config, name):
+            del recorded[name]
     result = {
         "complete": False,
-        "config": asdict(c),
+        "config": recorded,
         "game_alpha_grid": c.game_alphas,
         "reading_notes": NOTES,
         "outcome_guide": GUIDE[c.task],
@@ -1516,6 +1574,8 @@ def run_concept_bridge(c, receiver, sender, stimuli=None):
             " The receiver categorises a transmitted exemplar identity. Root exclusion allows"
             " semantic neighbours. Lexicon and category fits differ in sample size."
         )
+    if c.pair_options:
+        result["reading_notes"] += PAIR_NOTE
     if c.category_holdout:
         result["outcome_guide_held_out_categories"] = HELD_OUT_CATEGORY_GUIDE
         if c.smoke:
@@ -1540,6 +1600,17 @@ def run_concept_bridge(c, receiver, sender, stimuli=None):
             raise RuntimeError("Tokenizer fingerprints differ")
         ds = token_filter(c, stimuli or dataset(c), receiver, sender, audit)
         before_screen = len(ds.items)
+        if c.pair_options:
+            result["pair_blocks"] = {
+                "sender": list(c.sender_layers),
+                "control_sender": c.control_sender_layer,
+                "captured_sender": list(captured_sender_layers(c)),
+                "target": list(c.target_layers),
+            }
+            result["pair_item_counts"] = {
+                "eligible_by_type": audit["eligible_by_type"],
+                "selected_before_screen": item_counts(ds),
+            }
         result["models"] = {
             name: vocab.model_metadata(model)
             for name, model in (("sender", sender), ("receiver", receiver))
@@ -1549,10 +1620,19 @@ def run_concept_bridge(c, receiver, sender, stimuli=None):
                 stack.callback(backend.model.register_forward_pre_hook(counted).remove)
             if ds.described:
                 ds = prescreen(c, ds, receiver, audit)
+            if c.pair_options:
+                result["pair_item_counts"]["used"] = item_counts(ds)
             inventory = keyword_list(ds, receiver.tokenizer)
             if c.lexicon_size:
                 result["lexicon"] = select_lexicon(receiver.tokenizer, c.lexicon_size, ds)
             plan = planned_forwards(c, ds, inventory, before_screen)
+            if c.pair_options:
+                # The control block can be captured without any cell reading it.
+                result["pair_blocks"]["control_regimes"] = [
+                    regime
+                    for regime in plan["seeds"][str(c.seeds[0])]["folds"]
+                    if any(k == c.control_sender_layer for _, k, _ in cells(c, ds, regime))
+                ]
             result.update(
                 planned_batched_forwards=plan,
                 cluster_unit=ds.cluster,
@@ -1721,6 +1801,8 @@ def run_concept_bridge(c, receiver, sender, stimuli=None):
                         )
                     gates(games, section["checks"])
                     meta = [r for g in games for r in g.metadata]
+                    if c.pair_options:
+                        section["no_message_modal_label"] = modal_label(games)
                     section["controls"] = summary(
                         {k: np.concatenate([g.shared[k] for g in games]) for k in games[0].shared},
                         meta,
@@ -1971,6 +2053,8 @@ def parse_args(argv=None):
     parser.add_argument("--lexical-paraphrase", action="store_true")
     parser.add_argument("--category-folds", choices=("random", "covering"), default="random")
     parser.add_argument("--lexicon-size", type=int, default=0)
+    parser.add_argument("--open-blocks", action="store_true")
+    parser.add_argument("--control-sender-layer", type=int, default=11)
     args = vars(parser.parse_args(argv))
     if args["keyword_words"] and not args["keyword_baseline"]:
         parser.error("--keyword-words requires --keyword-baseline")

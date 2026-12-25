@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -54,13 +55,15 @@ class Episode:
         return f"{self.source}\n{self.question}"
 
 
-def generate_episodes(n: int, rng: np.random.Generator) -> list[Episode]:
+def generate_episodes(
+    n: int, rng: np.random.Generator, names: Sequence[str] = NAMES
+) -> list[Episode]:
     if n < 1:
         raise ValueError("At least one episode is required")
     episodes = []
     for _ in range(n):
-        target = NAMES[int(rng.integers(len(NAMES)))]
-        distractors = rng.choice([name for name in NAMES if name != target], 3, replace=False)
+        target = names[int(rng.integers(len(names)))]
+        distractors = rng.choice([name for name in names if name != target], 3, replace=False)
         candidates = tuple(str(name) for name in rng.permutation([target, *distractors]))
         episodes.append(Episode(target, candidates, int(rng.integers(len(TEMPLATES)))))
     return episodes
