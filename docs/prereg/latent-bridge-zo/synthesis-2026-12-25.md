@@ -130,9 +130,10 @@ contexts, under accuracy selection, a two-order `End` fit of 12
 contexts gives 103 to 132 of 240 on each order, both queries pooled.
 That is below a one-order fit of 12 contexts on its own order (215 to
 234), above it on the other order (9 to 41), and below a fit on the
-same 6 contexts of the scored order alone (137 to 216): adding
-contexts in the other order lowers the result on the scored order
-(section 2o).
+same 6 contexts of the scored order alone (137 to 216): on the scored
+order, adding the same contexts in the other order lowers the count,
+while it raises the count on the added order; the totals show no
+consistent direction (section 2o).
 
 S5. When a context, a template or a noun pair is out of the fit, the
 penalty rule changes the picture (three seeds). Selected on log
@@ -145,11 +146,14 @@ before, 0.78 to 0.93 now), and the mean log probability of the correct
 label falls further below no message. Binding per order, nominal floor
 0.5, is 0.48 to 0.50 on noun pairs (forward rows), 0.50 to 0.59 on
 templates, and 0.51 to 0.63 on held-out noun-pair-by-template
-combinations, where it depends on the selected penalty. The
-swapped-donor contrast reads binding at both queries on templates at
-block 21 only, and none on noun pairs; it is a count without a
-standard error or test, and the three seeds score the same maps there
-(sections 2n, 2o).
+combinations, where it depends on the selected penalty. At the
+selected penalties, the swapped-donor contrast is positive at both
+queries on templates at block 21 and not at block 11, where block and
+penalty are not separated (block 21 selects 0.1, block 11 selects 1;
+at test penalty 0.1 binding is above 0.5 at each query at both
+blocks); none is read on noun pairs. That contrast is a count without
+a standard error or test, and the three seeds score the same maps
+there (sections 2n, 2o).
 
 S5b. The second colour token, also a single sender vector, keeps more
 binding than `End` on held-out noun-pair-by-template combinations: 352
@@ -218,8 +222,11 @@ guide, at one site and sender block, far below the fitted description
 - That a near-zero shuffle contrast means an unused message: the
   message can be constant (section 2n).
 - That the gap between matched and one-order `End` fits is only a
-  matter of fewer rows of the scored order: that explains 37 to 42 per
-  cent of the mean difference (section 2o).
+  matter of fewer rows of the scored order. Along one path between the
+  two fits, at selected penalties that differ, the step from 12 to 6
+  contexts of the scored order is 42 and 37 per cent of the mean
+  difference; this is a description, not a decomposition into causes
+  (section 2o).
 - That fit size alone explains why the matched second colour token
   fits answer the colour mentioned second: size and penalty are not
   separated (section 2o).
@@ -272,20 +279,22 @@ guide, at one site and sender block, far below the fitted description
   and 2k the last fixes were reviewed after the run; the queue scripts
   of 2l and 2m were not independently reviewed); note drafted with LLM
   assistance (2o by a Claude Sonnet agent) and checked by Claude Opus
-  critic passes, except the last corrections of 2o; this synthesis
-  drafted by Claude Sonnet and checked by two Claude Opus passes, the
-  corrections of the second applied and not re-read. The note records
-  no complete human reading, and no review of the readings by another
-  model family.
+  critic passes (three for 2o, the corrections of the third applied
+  and not re-read); this synthesis drafted by Claude Sonnet and
+  checked by two Claude Opus passes, the corrections of the second
+  applied and not re-read. The note records no complete human reading,
+  and no review of the readings by another model family.
 
 ## 7. Decisions for the PI
 
 P1. Composition: which item of part 5, if any, comes next? Options of
 the present code cover a grid below 1e-05, held-out pairs with matched
-fits, and held-out pairs under accuracy selection (not in the note's
-list). A lower-rank or non-linear map, a sender-side intervention,
-more matched assignments and a curve for the second colour token need
-new code. Or none.
+fits, held-out pairs under accuracy selection (not in the note's
+list), and swapped donors at equal test penalty (a one-value
+`--game-alphas` grid; not run or tested that way). A lower-rank or
+non-linear map, a sender-side intervention, more matched assignments,
+an 18-context fit and a curve for the second colour token need new
+code. Or none.
 
 P2. Concept and category: which item of part 5, if any? Options of the
 present code cover a second site and sender block, and a lexicon fit
@@ -305,6 +314,5 @@ the name game. Framing D1 (cross-family pair), D6 (cross-reading two
 lab notes) and D7 (quantum track) are also still open.
 
 P5. Before anything relies on this: a complete human reading of the
-note, a further critic pass on the last corrections of 2o, a review of
-the readings by another model family, several of these, or none for
-now?
+note, a review of the readings by another model family, several of
+these, or none for now?
