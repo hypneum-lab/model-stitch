@@ -1,3 +1,4 @@
+# ruff: noqa  (one-off derivation script, kept verbatim for traceability)
 """Derive cells for a "site9" run of the described-concept task and set
 them beside the reference run (full8).
 
