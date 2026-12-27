@@ -1,4 +1,4 @@
-# ruff: noqa  (one-off derivation script, kept verbatim for traceability)
+# ruff: noqa  (standalone derivation script)
 """Derive cells from the full ridge_bridge run of the Granite pair.
 
 Usage: make_cells21.py <summary json> <rows jsonl.gz> <out json>
@@ -18,6 +18,9 @@ control of each block and seed. A summary condition without rows, or rows
 without a summary condition, is a mismatch. Any mismatch, or an input other
 than the recorded run, stops the script with a non-zero exit and no output.
 
+Validate the exact ordered label design by name and test template, fold and
+candidate bounds, marker shapes, draw IDs, count types and fitted grid edges.
+The compressed bytes are hashed as they are read through a single handle.
 Checked on every row: correctness flag, label is the argument of the
 target among the candidates, no duplicate, the same item as the no_message row
 of its seed and regime and both deltas against that row (tolerance 1e-6; text
@@ -30,11 +33,11 @@ Checked against constants, each stopping the script: sha256 of both inputs,
 2602600 rows, 143 names, 5 seeds, and 572 rows per seed, regime, cell and
 condition (2288 for deranged).
 
-Summary fields NOT compared with rows: norm_diagnostics; everything in the fit
+Summary fields NOT recomputed from scores: norm_diagnostics; the contents of fit
 records (held_out_name_folds, seen_names_fit): reconstruction errors, scale
 diagnostics, inner criteria and the selected penalties, the last copied into
-the output with their grid-edge flags; splits, of which only train_names and
-test_names are used, to check the rows; checks other than native_accuracy and
+the output with their grid-edge flags verified against the grid; inner splits;
+checks other than native_accuracy and
 text_accuracy (solver, graft suite, identity and shift errors, invariance);
 game_templates, tokenization_audit, tokenizer and name token tables, model
 metadata, map sizes, wall times, forwards by seed (only the run total is checked
@@ -48,7 +51,8 @@ name (all seeds pooled, deranged pooling its draws), standard error
 stdev / sqrt(names); a cell is above when the three mean differences exceed
 max(2 SE, 0.02). The same rule over all rows is given beside it.
 """
-import gzip, hashlib, json, math, os, statistics, sys
+import hashlib, json, math, os, statistics, sys
+import granite_checks as checks
 from collections import Counter
 
 SUMMARY_SHA = "f1baad06f21a7766466ad96e29fa3b7d3d778a7303e9845136217f7bd7b3d45e"
@@ -108,7 +112,16 @@ require(not os.path.exists(out_path), "output exists")
 with open(summary_path, "rb") as f:
     raw = f.read()
 summary_sha = hashlib.sha256(raw).hexdigest()
+require(summary_sha == SUMMARY_SHA, "unexpected summary digest")
 d = json.loads(raw)
+expected_rows = checks.design(d["names"], d["per_seed"])
+require(checks.same_value(d["completed_seeds"], SEEDS, TOL)
+        and checks.same_value(d["config"]["seeds"], SEEDS, TOL), "seed types")
+require(checks.same_value(d["derangements"], 4, TOL)
+        and checks.same_value(d["game_templates_per_name"], 4, TOL)
+        and checks.same_value(d["deranged_in_candidates_k"], 1, TOL), "design counts")
+for value in (d["batched_forwards"], d["planned_batched_forwards"]["total"]):
+    require(checks.same_value(value, FORWARDS, TOL), "forward count")
 del raw
 
 # --- rows ---
@@ -157,13 +170,14 @@ def finish_seed(seed):
     base.clear()
 
 
-with gzip.open(rows_path, "rt", encoding="utf-8") as stream:
+with checks.row_stream(rows_path) as (stream, digest):
     for line in stream:
         row = json.loads(line)
-        if "seed_complete" in row:
+        if checks.marker(row, len(finished)):
             finish_seed(row["seed_complete"])
             finished.append(row["seed_complete"])
             continue
+        checks.validate_row(row, expected_rows)
         read += 1
         seed, regime, condition = row["seed"], row["regime"], row["condition"]
         require(seed not in finished, "row after its seed_complete marker")
@@ -227,6 +241,10 @@ with gzip.open(rows_path, "rt", encoding="utf-8") as stream:
                 p[2] += hit
                 p[3] += logp
                 p[4] += 1
+# Every row belongs to the design. Distinct (name, template, draw) keys and
+# exact cardinalities below imply complete per-condition Cartesian coverage.
+rows_sha = digest.hexdigest()
+require(rows_sha == ROWS_SHA, "unexpected compressed input digest")
 require(not pairs, "rows after the last seed_complete marker")
 require(finished == SEEDS, f"seed_complete markers {finished}")
 require(not texts, "text rows after the last seed_complete marker")
@@ -247,12 +265,9 @@ used = set()
 def same(where, expected, observed):
     global fields, largest
     fields += 1
-    if isinstance(expected, float):
-        error = abs(expected - observed)
-        largest = max(largest, error)
-        ok = error <= TOL
-    else:
-        ok = expected == observed
+    if type(observed) is float and checks.finite(expected):
+        largest = max(largest, abs(expected - observed))
+    ok = checks.same_value(expected, observed, TOL)
     if not ok:
         mismatches.append(f"{where}: summary {expected!r}, rows {observed!r}")
 
@@ -308,7 +323,8 @@ for s in d["per_seed"]:
                 require(set(m["game"]) == set(RANKS), "ranks")
                 stem = (c["site"], c["sender_layer"], c["target_layer"], mode)
                 found = m["held_out_name_folds"] if regime == REGIMES[0] else [m["seen_names_fit"]]
-                require(len(found) == (4 if regime == REGIMES[0] else 1), "number of fits")
+                checks.validate_fits(found, regime == REGIMES[0],
+                                     d["game_alpha_grid" if mode == "game" else "alpha_grid"])
                 fits.setdefault((regime, stem), []).extend(found)
                 for rank, g in m["game"].items():
                     cell = stem + (rank,)
@@ -372,7 +388,6 @@ print(f"summary/rows comparisons: {compared} ({fields} fields), largest float di
 print(f"{len(mismatches)} mismatch, {bad_rows} inconsistent rows")
 for message in mismatches[:10]:
     print("  " + message)
-rows_sha = sha(rows_path)
 failures = []
 if mismatches:
     failures.append(f"{len(mismatches)} mismatch between summary and rows")
@@ -482,7 +497,7 @@ for regime in REGIMES:
                             allowed = d["game_alpha_grid" if mode == "game" else "alpha_grid"]
                             require(all(f["alpha"] in allowed for f in found), "alpha outside the grid")
                             entry["alpha_counts"] = dict(Counter(str(f["alpha"]) for f in found))
-                            entry["alpha_at_grid_edge"] = sum(bool(f["lambda_at_grid_edge"]) for f in found)
+                            entry["alpha_at_grid_edge"] = sum(f["alpha"] in (allowed[0], allowed[-1]) for f in found)
                             entry["fits"] = len(found)
                         key = key_of(regime, cell)
                         cells[key] = entry
@@ -521,6 +536,7 @@ source = {
     "summary": {"file": os.path.basename(summary_path), "sha256": summary_sha},
     "rows": {"file": os.path.basename(rows_path), "sha256": rows_sha, "rows": read},
     "script": {"file": os.path.basename(__file__), "sha256": sha(__file__)},
+    "validator": {"file": "granite_checks.py", "sha256": sha(checks.__file__)},
     "code_sha256": d["code_sha256"],
     "model_revisions": {role: d["config"][role + "_rev"] for role in ("sender", "receiver")},
     "model_layers_width": {role: [m["n_layers"], m["width"]] for role, m in d["models"].items()},

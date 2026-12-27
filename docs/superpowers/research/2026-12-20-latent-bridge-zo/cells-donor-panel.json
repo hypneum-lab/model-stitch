@@ -1,0 +1,502 @@
+{
+  "inputs": {
+    "concept_bridge-full8-described-rows-20261222.jsonl.gz": "25fb8cace5799e561dfddc27b028fdc0b15aad77aadabf1149a8b5fa2f64ce16",
+    "concept_bridge-site9-desc-s17-rows-20261225.jsonl.gz": "2297fef0dde62114b28db3e99888447d459b9b66f47f492a0542135a28b9817c",
+    "concept_bridge-site9-final-s21-rows-20261225.jsonl.gz": "793acd3b444787378d5f32b6844193cb723c299c8e49ea7c8d069bf788b8ebed"
+  },
+  "complete_concepts": 143,
+  "cells": {
+    "desc21/0": {
+      "rows": 656,
+      "observed": 2401,
+      "matching": 815,
+      "lower": 815,
+      "upper": 1038,
+      "complete": 440,
+      "complete_matches": 605,
+      "constant_choice": 224,
+      "complete_match_histogram_0_to_4": [
+        22,
+        272,
+        109,
+        33,
+        4
+      ],
+      "complete_donor_by_choice_ABCD": [
+        [
+          393,
+          7,
+          15,
+          25
+        ],
+        [
+          344,
+          67,
+          14,
+          15
+        ],
+        [
+          337,
+          21,
+          65,
+          17
+        ],
+        [
+          323,
+          14,
+          23,
+          80
+        ]
+      ],
+      "complete_intact": 154,
+      "complete_by_seed": {
+        "0": [
+          114,
+          348
+        ],
+        "1": [
+          89,
+          316
+        ],
+        "2": [
+          75,
+          268
+        ],
+        "3": [
+          168,
+          428
+        ],
+        "4": [
+          159,
+          400
+        ]
+      },
+      "intact_vs_desc21": {
+        "gain": 0,
+        "loss": 0,
+        "wrong_to_wrong": 0,
+        "changes": 0,
+        "before": 224,
+        "after": 224
+      },
+      "complete_vs_desc21": {
+        "gain": 0,
+        "loss": 0,
+        "wrong_to_wrong": 0,
+        "changes": 0,
+        "before": 605,
+        "after": 605
+      }
+    },
+    "desc21/embed": {
+      "rows": 656,
+      "observed": 2401,
+      "matching": 784,
+      "lower": 784,
+      "upper": 1007,
+      "complete": 440,
+      "complete_matches": 566,
+      "constant_choice": 255,
+      "complete_match_histogram_0_to_4": [
+        21,
+        300,
+        92,
+        26,
+        1
+      ],
+      "complete_donor_by_choice_ABCD": [
+        [
+          396,
+          4,
+          14,
+          26
+        ],
+        [
+          367,
+          51,
+          7,
+          15
+        ],
+        [
+          354,
+          15,
+          54,
+          17
+        ],
+        [
+          354,
+          9,
+          12,
+          65
+        ]
+      ],
+      "complete_intact": 145,
+      "complete_by_seed": {
+        "0": [
+          110,
+          348
+        ],
+        "1": [
+          89,
+          316
+        ],
+        "2": [
+          68,
+          268
+        ],
+        "3": [
+          145,
+          428
+        ],
+        "4": [
+          154,
+          400
+        ]
+      },
+      "intact_vs_desc21": {
+        "gain": 0,
+        "loss": 0,
+        "wrong_to_wrong": 0,
+        "changes": 0,
+        "before": 213,
+        "after": 213
+      },
+      "complete_vs_desc21": {
+        "gain": 0,
+        "loss": 0,
+        "wrong_to_wrong": 0,
+        "changes": 0,
+        "before": 566,
+        "after": 566
+      }
+    },
+    "desc17/0": {
+      "rows": 656,
+      "observed": 2401,
+      "matching": 701,
+      "lower": 701,
+      "upper": 924,
+      "complete": 440,
+      "complete_matches": 521,
+      "constant_choice": 229,
+      "complete_match_histogram_0_to_4": [
+        41,
+        289,
+        98,
+        12,
+        0
+      ],
+      "complete_donor_by_choice_ABCD": [
+        [
+          372,
+          19,
+          24,
+          25
+        ],
+        [
+          352,
+          43,
+          22,
+          23
+        ],
+        [
+          339,
+          16,
+          57,
+          28
+        ],
+        [
+          357,
+          11,
+          23,
+          49
+        ]
+      ],
+      "complete_intact": 131,
+      "complete_by_seed": {
+        "0": [
+          102,
+          348
+        ],
+        "1": [
+          91,
+          316
+        ],
+        "2": [
+          66,
+          268
+        ],
+        "3": [
+          131,
+          428
+        ],
+        "4": [
+          131,
+          400
+        ]
+      },
+      "intact_vs_desc21": {
+        "gain": 34,
+        "loss": 68,
+        "wrong_to_wrong": 37,
+        "changes": 139,
+        "before": 224,
+        "after": 190
+      },
+      "complete_vs_desc21": {
+        "gain": 86,
+        "loss": 170,
+        "wrong_to_wrong": 121,
+        "changes": 377,
+        "before": 605,
+        "after": 521
+      }
+    },
+    "desc17/embed": {
+      "rows": 656,
+      "observed": 2401,
+      "matching": 711,
+      "lower": 711,
+      "upper": 934,
+      "complete": 440,
+      "complete_matches": 526,
+      "constant_choice": 258,
+      "complete_match_histogram_0_to_4": [
+        28,
+        311,
+        91,
+        7,
+        3
+      ],
+      "complete_donor_by_choice_ABCD": [
+        [
+          390,
+          13,
+          13,
+          24
+        ],
+        [
+          365,
+          43,
+          14,
+          18
+        ],
+        [
+          371,
+          15,
+          39,
+          15
+        ],
+        [
+          364,
+          6,
+          16,
+          54
+        ]
+      ],
+      "complete_intact": 134,
+      "complete_by_seed": {
+        "0": [
+          100,
+          348
+        ],
+        "1": [
+          90,
+          316
+        ],
+        "2": [
+          71,
+          268
+        ],
+        "3": [
+          136,
+          428
+        ],
+        "4": [
+          129,
+          400
+        ]
+      },
+      "intact_vs_desc21": {
+        "gain": 29,
+        "loss": 47,
+        "wrong_to_wrong": 24,
+        "changes": 100,
+        "before": 213,
+        "after": 195
+      },
+      "complete_vs_desc21": {
+        "gain": 79,
+        "loss": 119,
+        "wrong_to_wrong": 71,
+        "changes": 269,
+        "before": 566,
+        "after": 526
+      }
+    },
+    "final21/0": {
+      "rows": 656,
+      "observed": 2401,
+      "matching": 792,
+      "lower": 792,
+      "upper": 1015,
+      "complete": 440,
+      "complete_matches": 583,
+      "constant_choice": 218,
+      "complete_match_histogram_0_to_4": [
+        17,
+        286,
+        116,
+        19,
+        2
+      ],
+      "complete_donor_by_choice_ABCD": [
+        [
+          396,
+          4,
+          17,
+          23
+        ],
+        [
+          347,
+          54,
+          12,
+          27
+        ],
+        [
+          334,
+          20,
+          57,
+          29
+        ],
+        [
+          330,
+          12,
+          22,
+          76
+        ]
+      ],
+      "complete_intact": 153,
+      "complete_by_seed": {
+        "0": [
+          108,
+          348
+        ],
+        "1": [
+          96,
+          316
+        ],
+        "2": [
+          76,
+          268
+        ],
+        "3": [
+          152,
+          428
+        ],
+        "4": [
+          151,
+          400
+        ]
+      },
+      "intact_vs_desc21": {
+        "gain": 56,
+        "loss": 57,
+        "wrong_to_wrong": 47,
+        "changes": 160,
+        "before": 224,
+        "after": 223
+      },
+      "complete_vs_desc21": {
+        "gain": 144,
+        "loss": 166,
+        "wrong_to_wrong": 135,
+        "changes": 445,
+        "before": 605,
+        "after": 583
+      }
+    },
+    "final21/embed": {
+      "rows": 656,
+      "observed": 2401,
+      "matching": 824,
+      "lower": 824,
+      "upper": 1047,
+      "complete": 440,
+      "complete_matches": 603,
+      "constant_choice": 238,
+      "complete_match_histogram_0_to_4": [
+        11,
+        280,
+        126,
+        21,
+        2
+      ],
+      "complete_donor_by_choice_ABCD": [
+        [
+          405,
+          4,
+          8,
+          23
+        ],
+        [
+          359,
+          53,
+          11,
+          17
+        ],
+        [
+          336,
+          10,
+          73,
+          21
+        ],
+        [
+          337,
+          11,
+          20,
+          72
+        ]
+      ],
+      "complete_intact": 157,
+      "complete_by_seed": {
+        "0": [
+          121,
+          348
+        ],
+        "1": [
+          92,
+          316
+        ],
+        "2": [
+          79,
+          268
+        ],
+        "3": [
+          157,
+          428
+        ],
+        "4": [
+          154,
+          400
+        ]
+      },
+      "intact_vs_desc21": {
+        "gain": 58,
+        "loss": 42,
+        "wrong_to_wrong": 42,
+        "changes": 142,
+        "before": 213,
+        "after": 229
+      },
+      "complete_vs_desc21": {
+        "gain": 149,
+        "loss": 112,
+        "wrong_to_wrong": 100,
+        "changes": 361,
+        "before": 566,
+        "after": 603
+      }
+    }
+  }
+}

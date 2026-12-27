@@ -19,6 +19,9 @@ their source states.
   exploratory read-outs. Each number is a cell of a `cells*.json` file
   in `docs/superpowers/research/2026-12-20-latent-bridge-zo/`.
 
+- [Fixed-question donor check](docs/prereg/latent-bridge-zo/donor-audit-2026-12-26.md)
+  compares source following with intact accuracy and reports missing choices.
+
 ## Layout
 
 - `experiments/latent_bridge_zo/`: experiment code.
