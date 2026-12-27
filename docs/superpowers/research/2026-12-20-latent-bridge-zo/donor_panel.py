@@ -25,6 +25,11 @@ def record(panel, donor, choice):
         raise ValueError("inconsistent choices for a repeated donor")
 
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 def panel_summary(panels):
     """Bound unobserved cells without assuming missing-at-random donors."""
     observed = sum(map(len, panels))
@@ -84,12 +89,19 @@ def load_site(folder, site, inputs):
                 continue
             if row["regime"] != "lexical_clean" or "site" not in row:
                 continue
-            assert (row["site"], row["sender_layer"]) == (position, layer)
+            require((row["site"], row["sender_layer"]) == (position, layer),
+                    "row has an unexpected site or sender layer")
             rows = results[row["target_layer"]]
-            candidates = tuple(row["candidates"])
-            assert len(set(candidates)) == len(candidates) == 4
+            raw_candidates = row["candidates"]
+            require(isinstance(raw_candidates, list) and len(raw_candidates) == 4
+                    and all(isinstance(candidate, str) for candidate in raw_candidates),
+                    "invalid candidate list")
+            candidates = tuple(raw_candidates)
+            require(len(set(candidates)) == 4, "candidate labels must be unique")
             truth = row["correct_label"]
-            assert candidates[LABELS.index(truth)] == row["concept"] == row["target"]
+            require(isinstance(truth, str) and truth in tuple(LABELS), "invalid correct label")
+            require(candidates[LABELS.index(truth)] == row["concept"] == row["target"],
+                    "correct label, concept, target, and candidate order disagree")
             key = (row["seed"], row["fold"], row["concept"], row["variant"], row["frame"],
                    row["source"], candidates, truth)
             if key in rows:
@@ -97,22 +109,32 @@ def load_site(folder, site, inputs):
             panel = {}
             for arm in ("intact", *ARMS):
                 target = row["target"] if arm == "intact" else row["donors"][arm]
-                assert (arm == "intact") == (target == row["target"])
+                require((arm == "intact") == (target == row["target"]),
+                        "intact arm and donor target disagree")
                 if target not in candidates:
                     raise ValueError("donor outside candidates")
                 donor = LABELS[candidates.index(target)]
                 score = row["scores"][arm]
+                require(isinstance(score, dict) and "predicted_label" in score
+                        and type(score.get("correct")) is bool,
+                        "invalid score record")
                 choice = score["predicted_label"]
-                assert (choice == truth) == score["correct"]
+                require((choice == truth) == score["correct"],
+                        "score correctness flag disagrees with predicted label")
                 record(panel, donor, choice)
             rows[key] = panel
     if complete != list(range(5)):
         raise ValueError("incomplete seed markers")
     for target, rows in results.items():
         ref = cell["tables"]["lexical_clean"][f"{label}/{target}"]["intact"]
-        assert len(rows) == ref["n"] == 656
-        assert sum(p[k[-1]] == k[-1] for k, p in rows.items()) == ref["correct"]
-        assert sum(p[k[-1]] == "A" for k, p in rows.items()) == ref["predicted_A"]
+        require(len(rows) == ref["n"] == 656,
+                f"unexpected row count for {label}/{target}: {len(rows)}")
+        correct = sum(p[k[-1]] == k[-1] for k, p in rows.items())
+        require(correct == ref["correct"],
+                f"correct count mismatch for {label}/{target}: {correct}")
+        predicted_a = sum(p[k[-1]] == "A" for k, p in rows.items())
+        require(predicted_a == ref["predicted_A"],
+                f"A prediction count mismatch for {label}/{target}: {predicted_a}")
     return results
 
 
