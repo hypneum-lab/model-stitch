@@ -109,10 +109,12 @@ def test_load_site_rejects_malformed_archive(tmp_path, monkeypatch, failure):
         expected_correct = expected_count - 1 if failure == "correct_count" else expected_count
         expected_a = expected_count - 1 if failure == "predicted_a_count" else expected_count
         cell["tables"] = {"lexical_clean": {
-            "S17@description_last_token/0/intact": {
+            "S17@description_last_token/0": {"intact": {
                 "n": 656, "correct": expected_correct, "predicted_A": expected_a,
+            }},
+            "S17@description_last_token/embed": {
+                "intact": {"n": 656, "correct": 0, "predicted_A": 0},
             },
-            "S17@description_last_token/embed/intact": {"n": 656, "correct": 0, "predicted_A": 0},
         }}
     (tmp_path / "cells-concept-site9-desc-s17.json").write_text(
         json.dumps(cell)
@@ -152,7 +154,7 @@ def test_load_site_rejects_score_mismatch_under_python_optimization(tmp_path):
     script = (
         "import runpy, sys; from pathlib import Path; "
         "module=runpy.run_path(sys.argv[1]); "
-        "module['HERE']=Path(sys.argv[2]); "
+        "module['load_site'].__globals__['HERE']=Path(sys.argv[2]); "
         "module['load_site'](Path(sys.argv[2]), 'desc17', {})"
     )
     result = subprocess.run(
