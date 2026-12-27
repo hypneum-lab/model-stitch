@@ -130,8 +130,11 @@ def same_value(expected, observed, tolerance):
     if type(observed) is float:
         return finite(expected) and finite(observed) and abs(expected - observed) <= tolerance
     if isinstance(observed, list):
-        return (type(expected) is list and len(expected) == len(observed)
-                and all(same_value(a, b, tolerance) for a, b in zip(expected, observed, strict=True)))
+        return (
+            type(expected) is list
+            and len(expected) == len(observed)
+            and all(same_value(a, b, tolerance) for a, b in zip(expected, observed, strict=True))
+        )
     return type(expected) is type(observed) and expected == observed
 
 
