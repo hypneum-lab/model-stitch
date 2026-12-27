@@ -97,3 +97,6 @@ and checked by Claude Opus review passes; no second human reader yet.
 ## Licence
 
 MIT, see [`LICENSE`](LICENSE).
+## Agent handoff
+
+See [research handoff](docs/hypneum-agent-handoff-2026-12-27.md) for a concise guide to reciprocal-reader qualification and the limits of the current exploratory pilot.
