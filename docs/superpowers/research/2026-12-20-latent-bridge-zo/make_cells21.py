@@ -52,8 +52,16 @@ stdev / sqrt(names); a cell is above when the three mean differences exceed
 max(2 SE, 0.02). The same rule over all rows is given beside it.
 """
 import hashlib, json, math, os, statistics, sys
-import granite_checks as checks
 from collections import Counter
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+
+# Load the exact sibling even in isolated Python, independent of the working directory.
+_check_spec = spec_from_file_location("granite_checks", Path(__file__).with_name("granite_checks.py"))
+if _check_spec is None or _check_spec.loader is None:
+    raise ImportError("Cannot load the sibling granite_checks.py")
+checks = module_from_spec(_check_spec)
+_check_spec.loader.exec_module(checks)
 
 SUMMARY_SHA = "f1baad06f21a7766466ad96e29fa3b7d3d778a7303e9845136217f7bd7b3d45e"
 SEEDS = [0, 1, 2, 3, 4]

@@ -131,7 +131,7 @@ def same_value(expected, observed, tolerance):
         return finite(expected) and finite(observed) and abs(expected - observed) <= tolerance
     if isinstance(observed, list):
         return (type(expected) is list and len(expected) == len(observed)
-                and all(same_value(a, b, tolerance) for a, b in zip(expected, observed)))
+                and all(same_value(a, b, tolerance) for a, b in zip(expected, observed, strict=True)))
     return type(expected) is type(observed) and expected == observed
 
 
@@ -144,7 +144,7 @@ def validate_fits(found, held_out, grid):
     else:
         check("fold" not in found[0], "unexpected seen-name fold")
     check(grid and all(finite(x) and x > 0 for x in grid), "invalid penalty grid")
-    check(all(a < b for a, b in zip(grid, grid[1:])), "penalty grid order")
+    check(all(a < b for a, b in zip(grid, grid[1:], strict=False)), "penalty grid order")
     for record in found:
         alpha = record["alpha"]
         check(finite(alpha) and alpha in grid, "penalty not on grid")

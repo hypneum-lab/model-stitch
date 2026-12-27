@@ -98,13 +98,16 @@ def load_site(folder, site, inputs):
             for arm in ("intact", *ARMS):
                 target = row["target"] if arm == "intact" else row["donors"][arm]
                 assert (arm == "intact") == (target == row["target"])
+                if target not in candidates:
+                    raise ValueError("donor outside candidates")
                 donor = LABELS[candidates.index(target)]
                 score = row["scores"][arm]
                 choice = score["predicted_label"]
                 assert (choice == truth) == score["correct"]
                 record(panel, donor, choice)
             rows[key] = panel
-    assert complete == list(range(5))
+    if complete != list(range(5)):
+        raise ValueError("incomplete seed markers")
     for target, rows in results.items():
         ref = cell["tables"]["lexical_clean"][f"{label}/{target}"]["intact"]
         assert len(rows) == ref["n"] == 656

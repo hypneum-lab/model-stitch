@@ -7,7 +7,9 @@ preregistration. The observations reuse the fitted Qwen2.5 Instruct
 [Counts](../../superpowers/research/2026-12-20-latent-bridge-zo/cells-donor-panel.json)
 and [recount](../../superpowers/research/2026-12-20-latent-bridge-zo/donor_panel.py).
 Pass the directory of the three named, checksum-verified row archives
-to the script. It checks every seed completion and matches question
+to the script. These archives are external to this repository. The tests use
+constructed inputs and do not reproduce the archived runs.
+The script checks every seed completion and matches question
 keys including candidate order. The keys retain the template, wording
 and correct choice across all sites. Do not mix in keyword controls,
 which change the mapping.
@@ -41,8 +43,9 @@ Even assigning all missing choices to mismatches leaves 815 matches,
 above the constant-choice count of 656. This rules out a fixed
 per-question letter as the entire explanation of the observed excess.
 It cannot distinguish a lexical cue from compositional meaning.
-The site ranking reverses between the two receiver targets on the
-complete subset. The bounds for the whole grid overlap.
+The top two sites swap places between the two receiver targets on the
+complete subset. Description end at block 17 ranks last for both.
+The bounds for the whole grid overlap.
 
 ## Separate readout sensitivity from source following
 

@@ -5,10 +5,11 @@ import hashlib
 import importlib.util
 import math
 import os
-from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
-
+from pathlib import Path
 
 MODULE_PATH = (
     Path(__file__).resolve().parents[1]
@@ -229,7 +230,10 @@ class MarkerAndRowTests(unittest.TestCase):
             ("delta_logp_vs_no_message", -math.inf),
         ):
             bad_numeric = dict(row, **{field: value})
-            with self.subTest(field=field), self.assertRaisesRegex(ValueError, f"nonfinite {field}"):
+            with (
+                self.subTest(field=field),
+                self.assertRaisesRegex(ValueError, f"nonfinite {field}"),
+            ):
                 granite_checks.validate_row(bad_numeric, expected)
 
         bad_correct_type = dict(row, correct=1)
@@ -297,3 +301,14 @@ class FitGridTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_isolated_launch_reaches_argument_check_without_reading_archives(tmp_path):
+    script = MODULE_PATH.with_name("make_cells21.py")
+    result = subprocess.run(
+        [sys.executable, "-I", str(script)], cwd=tmp_path, capture_output=True, text=True,
+        timeout=20, check=False,
+    )
+    assert result.returncode == 1
+    assert result.stderr.strip() == "STOP: expected <summary json> <rows jsonl.gz> <out json>"
+    assert not list(tmp_path.iterdir())

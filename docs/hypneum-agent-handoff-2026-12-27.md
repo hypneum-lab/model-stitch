@@ -17,3 +17,8 @@ For follow-up work, keep complete exchanges as the evaluation unit. Reserve name
 ## Claim discipline
 
 Treat a message-level association as evidence of use only when the receiver succeeds on reserved, reciprocal exchanges and fails the matched interventions that remove the relevant relation. Distinguish exploratory reader fitting from a held-out reader qualification. Do not generalize a result from one model pair, host, or source-state family to model communication generally. Any new threshold, reader, or test family needs an explicit protocol update before it informs a confirmatory claim.
+
+The [fixed-question donor audit](prereg/latent-bridge-zo/donor-audit-2026-12-26.md)
+uses `donor_panel.py`. The [Granite result](prereg/latent-bridge-zo/results-2026-12-20.md)
+records the earlier revision of `make_cells21.py`. The later checks have only
+been exercised on synthetic inputs.

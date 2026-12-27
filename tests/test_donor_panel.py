@@ -1,6 +1,9 @@
 """Small constructed examples for the post-hoc four-source analysis."""
 
+import gzip
+import json
 import runpy
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -49,3 +52,33 @@ def test_changes_include_wrong_to_wrong_and_reordered_candidates_are_rejected():
     new[("other order",)] = new.pop(("q1",))
     with pytest.raises(ValueError, match="unpaired"):
         audit["transitions"](old, new)
+
+
+@pytest.mark.parametrize("failure", ["digest", "duplicate", "completion", "foreign"])
+def test_load_site_rejects_malformed_archive(tmp_path, monkeypatch, failure):
+    load_site = audit["load_site"]
+    monkeypatch.setitem(load_site.__globals__, "HERE", tmp_path)
+    arms = audit["ARMS"]
+    row = {
+        "seed": 0, "fold": 0, "concept": "alpha", "variant": "v", "frame": "f",
+        "source": "s", "site": "description_last_token", "sender_layer": 17,
+        "regime": "lexical_clean", "target_layer": 0, "correct_label": "A",
+        "target": "alpha", "candidates": ["alpha", "b", "c", "d"],
+        "donors": dict.fromkeys(arms, "b"),
+        "scores": {arm: {"predicted_label": "A", "correct": True} for arm in ("intact", *arms)},
+    }
+    if failure == "foreign":
+        row["donors"][arms[0]] = "absent"
+    name = "concept_bridge-site9-desc-s17-rows-example.jsonl.gz"
+    data = gzip.compress((json.dumps(row) + "\n").encode() * (2 if failure == "duplicate" else 1))
+    (tmp_path / name).write_bytes(data)
+    digest = "0" * 64 if failure == "digest" else sha256(data).hexdigest()
+    (tmp_path / "cells-concept-site9-desc-s17.json").write_text(
+        json.dumps({"inputs": {name: digest}})
+    )
+    messages = {
+        "digest": "unverified archive", "duplicate": "duplicate key",
+        "foreign": "donor outside candidates", "completion": "incomplete seed markers",
+    }
+    with pytest.raises(ValueError, match=messages[failure]):
+        load_site(tmp_path, "desc17", {})
