@@ -7,7 +7,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs/superpowers/research/2026-12-20-latent-bridge-zo"
-audit = runpy.run_path(str(FOLDER / "make_cells21.py"))
+audit = runpy.run_path(str(FOLDER / "donor_panel.py"))
 
 
 @pytest.mark.parametrize("outputs", ["AAAA", "BBBB", "CCCC", "DDDD"])

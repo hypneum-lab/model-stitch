@@ -5,7 +5,7 @@ preregistration. The observations reuse the fitted Qwen2.5 Instruct
 0.5B to 1.5B maps and one host. No new model run.
 
 [Counts](../../superpowers/research/2026-12-20-latent-bridge-zo/cells-donor-panel.json)
-and [recount](../../superpowers/research/2026-12-20-latent-bridge-zo/make_cells21.py).
+and [recount](../../superpowers/research/2026-12-20-latent-bridge-zo/donor_panel.py).
 Pass the directory of the three named, checksum-verified row archives
 to the script. It checks every seed completion and matches question
 keys including candidate order. The keys retain the template, wording
