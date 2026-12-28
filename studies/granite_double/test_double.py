@@ -1,9 +1,10 @@
 """Synthetic integration checks before acquiring any model data."""
+
 import copy
 import io
 import json
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import torch
@@ -47,17 +48,40 @@ class Check(unittest.TestCase):
         seed = d.schedule.SEEDS[0]
         rows, maps = d.rows_for(self.items, self.plan, seed)
         receiver = SimpleNamespace(device=torch.device("cpu"))
-        cfg = cb.Config(sender="s", sender_rev=d.REVISIONS[0], receiver="r", receiver_rev=d.REVISIONS[1],
-                        out="out", rows_out="rows", seeds=(seed,), sender_blocks=(11,),
-                        receiver_blocks=(0,), noun_orders="both", batch_size=96, smoke=False)
+        cfg = cb.Config(
+            sender="s",
+            sender_rev=d.REVISIONS[0],
+            receiver="r",
+            receiver_rev=d.REVISIONS[1],
+            out="out",
+            rows_out="rows",
+            seeds=(seed,),
+            sender_blocks=(11,),
+            receiver_blocks=(0,),
+            noun_orders="both",
+            batch_size=96,
+            smoke=False,
+        )
         cfg.validate()
         torch.manual_seed(28100)
         bank = {(site, 11): torch.randn(960, 8) for site in ("first", "second", "delimiter")}
         out = io.StringIO()
-        with mock.patch.object(cb, "prepared", return_value=None), mock.patch.object(
-                cb, "score", side_effect=lambda *a: torch.randn(96, 4)) as predict:
-            d.evaluate_fit(cfg, receiver, bank, torch.randn(960, 16), rows, maps, None,
-                           self.plan["fits"][0], seed, out)
+        with (
+            mock.patch.object(cb, "prepared", return_value=None),
+            mock.patch.object(cb, "score", side_effect=lambda *a: torch.randn(96, 4)) as predict,
+        ):
+            d.evaluate_fit(
+                cfg,
+                receiver,
+                bank,
+                torch.randn(960, 16),
+                rows,
+                maps,
+                None,
+                self.plan["fits"][0],
+                seed,
+                out,
+            )
             self.assertEqual(predict.call_count, 13)
         records = [json.loads(line) for line in out.getvalue().splitlines()]
         self.assertEqual(len(records), 1248)

@@ -12,7 +12,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-
 COLOURS = ("red", "blue", "green", "yellow", "black", "white")
 PAIRS = tuple((a, (a + offset) % 6) for offset in range(1, 6) for a in range(6))
 PAIR_INDEX = {tuple(COLOURS[i] for i in pair): index for index, pair in enumerate(PAIRS)}
@@ -87,8 +86,12 @@ def profile(row: dict[str, Any]) -> tuple[int, int, int, int, int, str]:
 
 def row_winner(row: dict[str, Any]) -> tuple[str, str, dict[str, float]]:
     candidates = row.get("candidates")
-    if (not isinstance(candidates, list) or len(candidates) != 4 or
-            len(set(candidates)) != 4 or any(value not in COLOURS for value in candidates)):
+    if (
+        not isinstance(candidates, list)
+        or len(candidates) != 4
+        or len(set(candidates)) != 4
+        or any(value not in COLOURS for value in candidates)
+    ):
         fail("candidates must contain four distinct colors")
     logits = row.get("label_logits")
     if not isinstance(logits, dict) or set(logits) != set(LABELS):
@@ -105,9 +108,12 @@ def row_winner(row: dict[str, Any]) -> tuple[str, str, dict[str, float]]:
 
 def ordered_pair(row: dict[str, Any]) -> tuple[str, str]:
     pair = row.get("ordered_pair")
-    if (not isinstance(pair, list) or len(pair) != 2 or
-            any(type(value) is not str or value not in COLOURS for value in pair) or
-            pair[0] == pair[1]):
+    if (
+        not isinstance(pair, list)
+        or len(pair) != 2
+        or any(type(value) is not str or value not in COLOURS for value in pair)
+        or pair[0] == pair[1]
+    ):
         fail("ordered_pair must contain two distinct colors")
     return pair[0], pair[1]
 
@@ -168,11 +174,10 @@ def analyze(path: Path) -> dict[str, Any]:
     by_source = defaultdict(Counter)
     intact_by_key: dict[tuple[Any, ...], dict[str, Any]] = {}
     swapped_rows: list[dict[str, Any]] = []
-    units: dict[tuple[Any, ...], dict[str, dict[tuple[int, int, int], dict[str, Any]]]] = defaultdict(
-        lambda: defaultdict(dict)
+    units: dict[tuple[Any, ...], dict[str, dict[tuple[int, int, int], dict[str, Any]]]] = (
+        defaultdict(lambda: defaultdict(dict))
     )
     max_abs_logit_delta = 0.0
-    all_logits_finite = True
     seen_rows: set[tuple[Any, ...]] = set()
 
     for row in rows:
@@ -255,8 +260,13 @@ def analyze(path: Path) -> dict[str, Any]:
                 fail("duplicate order/orientation/object inside R16 unit")
             units[unit][condition][unit_key] = row
 
-    if counts != Counter({"intact": EXPECTED_SWAP_ROWS, "swapped": EXPECTED_SWAP_ROWS,
-                          "deranged": EXPECTED_SWAP_ROWS}):
+    if counts != Counter(
+        {
+            "intact": EXPECTED_SWAP_ROWS,
+            "swapped": EXPECTED_SWAP_ROWS,
+            "deranged": EXPECTED_SWAP_ROWS,
+        }
+    ):
         fail(f"condition counts differ from the expected 30,720 each: {dict(counts)}")
     if set(by_source) != set(SOURCES):
         fail("not all four sources are present")
@@ -271,8 +281,12 @@ def analyze(path: Path) -> dict[str, Any]:
         reverse_index = PAIR_INDEX[ordered_pair(swapped)[::-1]]
         counterpart_profile_id = reverse_index * 32 + context
         counterpart_key = (
-            source, swapped["fold"], swapped["omit_noun"], swapped["omit_template"],
-            counterpart_profile_id, swapped["object_index"],
+            source,
+            swapped["fold"],
+            swapped["omit_noun"],
+            swapped["omit_template"],
+            counterpart_profile_id,
+            swapped["object_index"],
         )
         intact = intact_by_key.get(counterpart_key)
         if intact is None:
@@ -305,7 +319,10 @@ def analyze(path: Path) -> dict[str, Any]:
         object_index = swapped["object_index"]
         if swapped["candidates"][LABELS.index(swapped["correct_label"])] != pair[object_index]:
             fail("swapped correct label does not identify its native target")
-        if intact["candidates"][LABELS.index(intact["correct_label"])] != ordered_pair(intact)[object_index]:
+        if (
+            intact["candidates"][LABELS.index(intact["correct_label"])]
+            != ordered_pair(intact)[object_index]
+        ):
             fail("intact reverse correct label does not identify its native target")
 
         matches[source] += 1
@@ -329,15 +346,15 @@ def analyze(path: Path) -> dict[str, Any]:
             for order in (0, 1)
             for object_index in (0, 1)
         }
-        if (set(condition_rows.get("intact", {})) != expected_keys or
-                set(condition_rows.get("swapped", {})) != expected_keys):
+        if (
+            set(condition_rows.get("intact", {})) != expected_keys
+            or set(condition_rows.get("swapped", {})) != expected_keys
+        ):
             fail(f"incomplete 8+8 orientation/order unit: {unit}")
-        intact8 = all(
-            condition_rows["intact"][key]["correct"] for key in expected_keys
-        )
+        intact8 = all(condition_rows["intact"][key]["correct"] for key in expected_keys)
         swapped8 = all(
-            row_winner(condition_rows["swapped"][key])[1] ==
-            ordered_pair(condition_rows["swapped"][key])[::-1][
+            row_winner(condition_rows["swapped"][key])[1]
+            == ordered_pair(condition_rows["swapped"][key])[::-1][
                 condition_rows["swapped"][key]["object_index"]
             ]
             for key in expected_keys
@@ -358,15 +375,17 @@ def analyze(path: Path) -> dict[str, Any]:
             record = r16_equivalence[source, stratum_name]
             if record["units"] != 240 or record["equivalent"] != 240:
                 fail(f"{source}/{stratum_name}: expected 240 complete equivalent 8+8 units")
-            cells.append({
-                "source": source,
-                "stratum": stratum_name,
-                "n_units": 240,
-                "intact8_all_correct": record["intact8_all_correct"],
-                "swapped8_all_follow": record["swapped8_all_follow"],
-                "equivalent_8_to_16_units": record["equivalent"],
-                "R16": r16_count[source, stratum_name],
-            })
+            cells.append(
+                {
+                    "source": source,
+                    "stratum": stratum_name,
+                    "n_units": 240,
+                    "intact8_all_correct": record["intact8_all_correct"],
+                    "swapped8_all_follow": record["swapped8_all_follow"],
+                    "equivalent_8_to_16_units": record["equivalent"],
+                    "R16": r16_count[source, stratum_name],
+                }
+            )
 
     return {
         "schema": "hypneum.granite.swap-intact-twins.v1",

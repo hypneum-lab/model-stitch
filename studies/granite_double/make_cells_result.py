@@ -1,11 +1,12 @@
 """Cross-check four scorers and implement the D1 decision rule. No model imports."""
-from collections import Counter, defaultdict
+
 import gzip
 import hashlib
 import json
 import math
-from pathlib import Path
 import sys
+from collections import Counter, defaultdict
+from pathlib import Path
 
 SEEDS = (28101, 28102)
 STRATA = ("familiar", "template_new", "noun_new", "both_new")
@@ -48,29 +49,44 @@ def breakdown(path):
             pos = obj ^ (ctx // 16)
             st = STRATA[2 * (ctx % 4 == row["omit_noun"]) + (t == row["omit_template"])]
             winner = row["candidates"]["ABCD".index(max("ABCD", key=logits.get))]
-            which = ("right" if winner == row["ordered_pair"][obj] else
-                     "reversed_role" if winner == row["ordered_pair"][1-obj] else "outside_pair")
+            which = (
+                "right"
+                if winner == row["ordered_pair"][obj]
+                else "reversed_role"
+                if winner == row["ordered_pair"][1 - obj]
+                else "outside_pair"
+            )
             s = stats[row["source"], st]
             s[which] += 1
-            s[f"correct_mention_{pos+1}"] += which == "right"
-            s[f"correct_order_{ctx//16}"] += which == "right"
-            s[f"n_mention_{pos+1}"] += 1
-            s[f"n_order_{ctx//16}"] += 1
+            s[f"correct_mention_{pos + 1}"] += which == "right"
+            s[f"correct_order_{ctx // 16}"] += which == "right"
+            s[f"n_mention_{pos + 1}"] += 1
+            s[f"n_order_{ctx // 16}"] += 1
     check(maxima["rows"] == 111360 and len(stats) == 16, "row counts")
     for s in stats.values():
-        check(all(s[k] == 960 for k in ("n_mention_1", "n_mention_2", "n_order_0", "n_order_1")), "positions")
+        check(
+            all(s[k] == 960 for k in ("n_mention_1", "n_mention_2", "n_order_0", "n_order_1")),
+            "positions",
+        )
     return stats, dict(maxima)
 
 
 def direction(end, second, wins, losses, templates, matchings):
     check(0 <= end <= 240 and 0 <= second <= 240 and wins - losses == second - end, "counts")
-    check(len(templates) == 4 and len(matchings) == 5 and
-          sum(templates) == sum(matchings) == second-end, "partition")
+    check(
+        len(templates) == 4
+        and len(matchings) == 5
+        and sum(templates) == sum(matchings) == second - end,
+        "partition",
+    )
     if min(end, second) >= 228 or max(end, second) <= 12 or wins + losses < 12:
         return "non_discriminating"
     for sign, verdict in ((1, "second"), (-1, "end")):
-        if ((second-end) * sign >= 12 and sum(x*sign > 0 for x in templates) >= 3 and
-                sum(x*sign > 0 for x in matchings) >= 4):
+        if (
+            (second - end) * sign >= 12
+            and sum(x * sign > 0 for x in templates) >= 3
+            and sum(x * sign > 0 for x in matchings) >= 4
+        ):
             return verdict
     return "inconclusive"
 
@@ -88,12 +104,22 @@ def adjudicate(layouts, same_states, same_penalties):
 def reconcile(cells, other, twins, sanity, path, seed):
     sha = digest(path)
     check(all(d["seed"] == seed for d in (cells, other, twins, sanity)), "seed")
-    check(other["input_sha256"] == twins["input_sha256"] == sanity["rows_sha256"]
-          == cells["rows_sha256"] == sha, "raw digest")
+    check(
+        other["input_sha256"]
+        == twins["input_sha256"]
+        == sanity["rows_sha256"]
+        == cells["rows_sha256"]
+        == sha,
+        "raw digest",
+    )
     check(cells["design_sha256"] == sanity["design_sha256"] == DESIGN, "plan digest")
-    check(other["valid"] and twins["swapped_rows_checked"] == 30720 and
-          twins["max_abs_logit_delta"] <= 0.001 and twins["same_label_donor_and_winner_count"] == 30720,
-          "twin or third-party check")
+    check(
+        other["valid"]
+        and twins["swapped_rows_checked"] == 30720
+        and twins["max_abs_logit_delta"] <= 0.001
+        and twins["same_label_donor_and_winner_count"] == 30720,
+        "twin or third-party check",
+    )
     check(len(cells["unit_details"]) == 3840, "group count")
     for name in ("complete_archive", "unique_choices", "design_coverage"):
         check(cells["checks"][name], name)
@@ -108,50 +134,93 @@ def reconcile(cells, other, twins, sanity, path, seed):
         summary = {}
         for src in SOURCES:
             key = src, st
-            a, b, c = [l[key] for l in lookup]
+            a, b, c = [table[key] for table in lookup]
             units = [r for r in cells["unit_details"] if r["source"] == src and r["stratum"] == st]
             check(a["n"] == b["n"] == c["n_units"] == len(units) == 240, "N")
-            check(a["intact_all8"] == a["R16"] == b["R16"] == c["R16"] == c["intact8_all_correct"]
-                  == sum(u["intact_ok"] for u in units), "discordant scores")
+            check(
+                a["intact_all8"]
+                == a["R16"]
+                == b["R16"]
+                == c["R16"]
+                == c["intact8_all_correct"]
+                == sum(u["intact_ok"] for u in units),
+                "discordant scores",
+            )
             check(all(u["intact_ok"] == u["r16"] == u["swapped_follow_ok"] for u in units), "twins")
             follow = sum(u["deranged_follow_of_8"] for u in units)
             if src == "two_slot":
                 ok = ok and a["intact_all8"] >= 216 and follow >= 1728
-            check(positions[key]["right"] == sum(u["intact_correct_of_8"] for u in units), "positions")
-            summary[src] = dict(I8=a["intact_all8"], donor_answers=follow,
-                                correct_by_profile=b["intact_both"], **positions[key])
+            check(
+                positions[key]["right"] == sum(u["intact_correct_of_8"] for u in units), "positions"
+            )
+            summary[src] = dict(
+                I8=a["intact_all8"],
+                donor_answers=follow,
+                correct_by_profile=b["intact_both"],
+                **positions[key],
+            )
         p = cells["paired_second_colour_vs_delimiter"][st]
         wins, losses = p["second_only"], p["end_only"]
-        def differences(label):
-            return [x["second_only"] - x["end_only"] for x in p[label]]
+
+        def differences(label, table=p):
+            return [x["second_only"] - x["end_only"] for x in table[label]]
+
         templates = differences("by_profile_template")
         matchings = differences("by_matching_fold")
         end, second = summary[END]["I8"], summary[SECOND]["I8"]
         check(wins + losses + p["ties"] == 240 and second - wins == end - losses >= 0, "pairing")
-        summary["paired"] = dict(only_second=wins, only_end=losses, both=second-wins,
-                                 neither=240-end-wins, net=second-end,
-                                 template_differences=templates, matching_differences=matchings)
+        summary["paired"] = dict(
+            only_second=wins,
+            only_end=losses,
+            both=second - wins,
+            neither=240 - end - wins,
+            net=second - end,
+            template_differences=templates,
+            matching_differences=matchings,
+        )
         if st == PRIMARY:
-            primary = dict(direction=direction(end, second, wins, losses, templates, matchings),
-                           end=end, second=second, **summary["paired"])
+            primary = dict(
+                direction=direction(end, second, wins, losses, templates, matchings),
+                end=end,
+                second=second,
+                **summary["paired"],
+            )
         output[st] = summary
-    return dict(seed=seed, rows_sha256=sha, controls_ok=bool(ok), maxima=maxima,
-                twin_max_delta=twins["max_abs_logit_delta"], primary=primary, strata=output,
-                end_drop=output["familiar"][END]["I8"]-output["both_new"][END]["I8"])
+    return dict(
+        seed=seed,
+        rows_sha256=sha,
+        controls_ok=bool(ok),
+        maxima=maxima,
+        twin_max_delta=twins["max_abs_logit_delta"],
+        primary=primary,
+        strata=output,
+        end_drop=output["familiar"][END]["I8"] - output["both_new"][END]["I8"],
+    )
 
 
 def layout(seed):
     report = read(f"run-{seed}.json")
     plan = read("design.json")
     check(digest("design.json") == report["design_sha256"] == DESIGN, "plan")
-    check(report["seed"] == seed and report["complete"] is True and report["base"] == BASE, "source")
+    check(
+        report["seed"] == seed and report["complete"] is True and report["base"] == BASE, "source"
+    )
     cfg = report["config"]
-    check(cfg["alpha"] == 0.001 and cfg["sender_block"] == 11 and cfg["receiver_block"] == 0
-          and cfg["profiles_per_fit"] == 432 and cfg["seeds"] == [seed] and cfg["batch_size"] == 96
-          and cfg["sender_rev"] == "bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2"
-          and cfg["receiver_rev"] == "6a7381ba1f54d684ff508d991aeb7dc580157103", "config")
-    check(report["software"]["precision"] == "torch.float32" and report["batched_forwards"] == 1170,
-          "dtype or batch count")
+    check(
+        cfg["alpha"] == 0.001
+        and cfg["sender_block"] == 11
+        and cfg["receiver_block"] == 0
+        and cfg["profiles_per_fit"] == 432
+        and cfg["seeds"] == [seed]
+        and cfg["batch_size"] == 96
+        and cfg["sender_rev"] == "bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2"
+        and cfg["receiver_rev"] == "6a7381ba1f54d684ff508d991aeb7dc580157103",
+        "config",
+    )
+    check(
+        report["software"]["precision"] == "torch.float32" and report["batched_forwards"] == 1170,
+        "dtype or batch count",
+    )
     for manifest in ("code18.sha256", "manifest.sha256"):
         for line in Path(manifest).read_text().splitlines():
             checksum, name = line.split()
@@ -160,19 +229,34 @@ def layout(seed):
     check(len(report["fits"]) == 80, "fits")
     pen = defaultdict(list)
     for fit, spec in zip(report["fits"], plan["fits"], strict=True):
-        check((fit["fold"], fit["omit_noun"], fit["omit_template"]) ==
-              (spec["fold"], spec["n"], spec["t"]), "split")
+        check(
+            (fit["fold"], fit["omit_noun"], fit["omit_template"])
+            == (spec["fold"], spec["n"], spec["t"]),
+            "split",
+        )
         check(set(fit["absolute_penalties"]) == set(SOURCES) | {"receiver"}, "source set")
         for src, vals in fit["absolute_penalties"].items():
-            check(len(vals) == (1 if src in (END, SECOND) else 2) and
-                  all(math.isfinite(x) and x > 0 for x in vals), "penalty")
+            check(
+                len(vals) == (1 if src in (END, SECOND) else 2)
+                and all(math.isfinite(x) and x > 0 for x in vals),
+                "penalty",
+            )
             pen[src].extend(vals)
-    result = reconcile(read(f"cells-{seed}.json"), read(f"recount-{seed}.json"),
-                       read(f"cells-twins-{seed}.json"), read(f"cells-sanity-{seed}.json"),
-                       f"rows-{seed}.jsonl.gz", seed)
+    result = reconcile(
+        read(f"cells-{seed}.json"),
+        read(f"recount-{seed}.json"),
+        read(f"cells-twins-{seed}.json"),
+        read(f"cells-sanity-{seed}.json"),
+        f"rows-{seed}.jsonl.gz",
+        seed,
+    )
     check(report["rows_sha256"] == result["rows_sha256"], "raw data identity")
-    result.update(seconds=report["elapsed_s"], penalty_range={s: [min(v), max(v)] for s, v in pen.items()},
-                  states=report["state_sha256"], software=report["software"])
+    result.update(
+        seconds=report["elapsed_s"],
+        penalty_range={s: [min(v), max(v)] for s, v in pen.items()},
+        states=report["state_sha256"],
+        software=report["software"],
+    )
     return result, pen
 
 
@@ -185,10 +269,17 @@ def main():
         (a, pa), (b, pb) = map(layout, SEEDS)
         match = {k: a["states"][k] == b["states"][k] for k in ("x_end", "x_second", "x_first", "y")}
         decision = adjudicate([a, b], all(match.values()), pa == pb)
-        result = dict(design_sha256=DESIGN, n_per_stratum=240, layouts=[a, b],
-                      common_states=match, common_absolute_penalties=pa == pb, decision=decision,
-                      end_drop_at_least_12_both=None if decision == "suspended" else
-                      min(a["end_drop"], b["end_drop"]) >= 12)
+        result = dict(
+            design_sha256=DESIGN,
+            n_per_stratum=240,
+            layouts=[a, b],
+            common_states=match,
+            common_absolute_penalties=pa == pb,
+            decision=decision,
+            end_drop_at_least_12_both=None
+            if decision == "suspended"
+            else min(a["end_drop"], b["end_drop"]) >= 12,
+        )
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

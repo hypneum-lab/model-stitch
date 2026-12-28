@@ -16,12 +16,17 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-
 COLORS = ("red", "blue", "green", "yellow", "black", "white")
 PAIRS = tuple((a, (a + offset) % 6) for offset in range(1, 6) for a in range(6))
 LABELS = ("A", "B", "C", "D")
-DIRECT = ("full_text", "full_text_sender_order", "no_message", "text_first_only",
-          "text_second_only", "native_R0")
+DIRECT = (
+    "full_text",
+    "full_text_sender_order",
+    "no_message",
+    "text_first_only",
+    "text_second_only",
+    "native_R0",
+)
 STRATA = ("template_new", "noun_new", "familiar", "both_new")
 EXPECTED_DIRECT = 11520
 EXPECTED_RECEIVER = 7680
@@ -83,15 +88,21 @@ def query_index(design: dict[str, Any], seed: int) -> dict[tuple[int, int], dict
     for query in queries:
         if not isinstance(query, dict) or query.get("seed") != seed:
             continue
-        key = (exact_int(query.get("profile_id"), "query profile_id"),
-               exact_int(query.get("object_index"), "query object_index"))
+        key = (
+            exact_int(query.get("profile_id"), "query profile_id"),
+            exact_int(query.get("object_index"), "query object_index"),
+        )
         if key in result:
             fail(f"duplicate design query {key}")
         if key[1] not in (0, 1):
             fail("design object_index must be 0 or 1")
         candidates = query.get("candidates")
-        if (not isinstance(candidates, list) or len(candidates) != 4 or
-                len(set(candidates)) != 4 or any(c not in COLORS for c in candidates)):
+        if (
+            not isinstance(candidates, list)
+            or len(candidates) != 4
+            or len(set(candidates)) != 4
+            or any(c not in COLORS for c in candidates)
+        ):
             fail(f"invalid candidate list for design query {key}")
         result[key] = query
     if len(result) != 1920:
@@ -104,8 +115,10 @@ def winner(row: dict[str, Any]) -> tuple[str | None, bool]:
     logits = row.get("label_logits")
     if not isinstance(logits, dict) or set(logits) != set(LABELS):
         return None, False
-    if any(type(logits[label]) not in (int, float) or not math.isfinite(logits[label])
-           for label in LABELS):
+    if any(
+        type(logits[label]) not in (int, float) or not math.isfinite(logits[label])
+        for label in LABELS
+    ):
         return None, False
     return max(LABELS, key=lambda label: logits[label]), True
 
@@ -230,7 +243,9 @@ def analyze(design_path: Path, rows_path: Path) -> dict[str, Any]:
                 issues["unplanned_fit"] += 1
                 continue
             pair_index, context_id, _, _, order = profile_parts(profile_id)
-            if pair_index not in fit.get("test_pairs", []) or context_id not in fit.get("test_contexts", []):
+            if pair_index not in fit.get("test_pairs", []) or context_id not in fit.get(
+                "test_contexts", []
+            ):
                 issues["question_outside_fit_test_set"] += 1
             recv_seen[(fold, n, t, profile_id, object_index)] += 1
             query = queries.get((profile_id, object_index))
@@ -269,8 +284,9 @@ def analyze(design_path: Path, rows_path: Path) -> dict[str, Any]:
             issues["unknown_condition"] += 1
 
     # Expected Cartesian coverage catches omissions and duplicate rows without dropping counts.
-    expected_direct = {(condition, profile, obj) for condition in DIRECT
-                       for profile, obj in queries}
+    expected_direct = {
+        (condition, profile, obj) for condition in DIRECT for profile, obj in queries
+    }
     if sum(condition_counts[c] for c in DIRECT) != EXPECTED_DIRECT:
         issues["direct_row_count"] += 1
     if condition_counts["receiver_to_receiver"] != EXPECTED_RECEIVER:
@@ -279,7 +295,7 @@ def analyze(design_path: Path, rows_path: Path) -> dict[str, Any]:
         if direct_seen[key] != 1:
             issues["direct_missing_or_duplicate"] += 1
             condition_issues[key[0]]["missing_or_duplicate"] += 1
-    for key, count in direct_seen.items():
+    for count in direct_seen.values():
         if count != 1:
             issues["direct_missing_or_duplicate"] += int(count > 1)
     expected_recv = set()
@@ -293,7 +309,7 @@ def analyze(design_path: Path, rows_path: Path) -> dict[str, Any]:
         if recv_seen[key] != 1:
             issues["receiver_missing_or_duplicate"] += 1
             condition_issues["receiver_to_receiver"]["missing_or_duplicate"] += 1
-    for key, count in recv_seen.items():
+    for count in recv_seen.values():
         if count != 1:
             issues["receiver_missing_or_duplicate"] += int(count > 1)
 
@@ -305,21 +321,41 @@ def analyze(design_path: Path, rows_path: Path) -> dict[str, Any]:
                 total, correct = cell.get("total", 0), cell.get("correct", 0)
                 accuracy = correct / total if total else None
                 required = condition in ("full_text", "full_text_sender_order", "native_R0")
-                passed = (total == 480 and accuracy is not None and accuracy >= 0.95) if required else None
+                passed = (
+                    (total == 480 and accuracy is not None and accuracy >= 0.95)
+                    if required
+                    else None
+                )
                 if required and not passed:
                     issues[f"control_threshold:{condition}"] += 1
                     condition_issues[condition]["threshold_failure"] += 1
-                if condition == "no_message" and (total != 480 or accuracy is None or not 0.20 <= accuracy <= 0.30):
+                if condition == "no_message" and (
+                    total != 480 or accuracy is None or not 0.20 <= accuracy <= 0.30
+                ):
                     issues["control_threshold:no_message"] += 1
                     condition_issues[condition]["threshold_failure"] += 1
                 dist = pred_dist[(condition, question, order)]
-                direct_output.append(dict(condition=condition, order=order, question=question,
-                                          total=total, correct=correct, accuracy=accuracy,
-                                          threshold_required=("0.95" if required else
-                                                              "0.20-0.30" if condition == "no_message" else None),
-                                          threshold_pass=passed if condition != "no_message" else
-                                          (total == 480 and accuracy is not None and 0.20 <= accuracy <= 0.30),
-                                          predictions={label: dist[label] for label in LABELS}))
+                direct_output.append(
+                    dict(
+                        condition=condition,
+                        order=order,
+                        question=question,
+                        total=total,
+                        correct=correct,
+                        accuracy=accuracy,
+                        threshold_required=(
+                            "0.95"
+                            if required
+                            else "0.20-0.30"
+                            if condition == "no_message"
+                            else None
+                        ),
+                        threshold_pass=passed
+                        if condition != "no_message"
+                        else (total == 480 and accuracy is not None and 0.20 <= accuracy <= 0.30),
+                        predictions={label: dist[label] for label in LABELS},
+                    )
+                )
 
     receiver_output = []
     for stratum in STRATA:
@@ -331,33 +367,57 @@ def analyze(design_path: Path, rows_path: Path) -> dict[str, Any]:
             if not passed:
                 issues["control_threshold:receiver_to_receiver"] += 1
                 condition_issues["receiver_to_receiver"]["threshold_failure"] += 1
-            receiver_output.append(dict(stratum=stratum, question=question, total=total,
-                                        correct=correct, accuracy=accuracy,
-                                        threshold_required="0.95", threshold_pass=passed))
+            receiver_output.append(
+                dict(
+                    stratum=stratum,
+                    question=question,
+                    total=total,
+                    correct=correct,
+                    accuracy=accuracy,
+                    threshold_required="0.95",
+                    threshold_pass=passed,
+                )
+            )
 
     valid = not issues
     condition_validity = {
-        condition: {"valid": not condition_issues[condition],
-                    "issues": dict(sorted(condition_issues[condition].items()))}
+        condition: {
+            "valid": not condition_issues[condition],
+            "issues": dict(sorted(condition_issues[condition].items())),
+        }
         for condition in (*DIRECT, "receiver_to_receiver")
     }
-    return dict(schema="hypneum.granite_double.cells_sanity.v1", seed=seed,
-                design_sha256=digest(design_path), rows_sha256=digest(rows_path),
-                input_rows=len(rows_by_seed), audited_rows=sum(condition_counts[c] for c in DIRECT) +
-                condition_counts["receiver_to_receiver"],
-                expected_audited_rows=EXPECTED_DIRECT + EXPECTED_RECEIVER,
-                counts={"direct": sum(condition_counts[c] for c in DIRECT),
-                        "receiver_to_receiver": condition_counts["receiver_to_receiver"],
-                        "by_condition": {key: condition_counts[key] for key in (*DIRECT,
-                                                                                 "receiver_to_receiver")}},
-                direct=direct_output, receiver_to_receiver=receiver_output,
-                validity=dict(valid=valid, issue_count=sum(issues.values()),
-                              issues=dict(sorted(issues.items())),
-                              by_condition=condition_validity,
-                              notes=["The audit counts rows even when scientific checks fail.",
-                                     "Direct positive controls require >=95% per order and question.",
-                                     "No-message requires 20-30% per order and question.",
-                                     "Receiver-to-receiver requires >=95% per stratum and question."]))
+    return dict(
+        schema="hypneum.granite_double.cells_sanity.v1",
+        seed=seed,
+        design_sha256=digest(design_path),
+        rows_sha256=digest(rows_path),
+        input_rows=len(rows_by_seed),
+        audited_rows=sum(condition_counts[c] for c in DIRECT)
+        + condition_counts["receiver_to_receiver"],
+        expected_audited_rows=EXPECTED_DIRECT + EXPECTED_RECEIVER,
+        counts={
+            "direct": sum(condition_counts[c] for c in DIRECT),
+            "receiver_to_receiver": condition_counts["receiver_to_receiver"],
+            "by_condition": {
+                key: condition_counts[key] for key in (*DIRECT, "receiver_to_receiver")
+            },
+        },
+        direct=direct_output,
+        receiver_to_receiver=receiver_output,
+        validity=dict(
+            valid=valid,
+            issue_count=sum(issues.values()),
+            issues=dict(sorted(issues.items())),
+            by_condition=condition_validity,
+            notes=[
+                "The audit counts rows even when scientific checks fail.",
+                "Direct positive controls require >=95% per order and question.",
+                "No-message requires 20-30% per order and question.",
+                "Receiver-to-receiver requires >=95% per stratum and question.",
+            ],
+        ),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

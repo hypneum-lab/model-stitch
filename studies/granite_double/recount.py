@@ -12,7 +12,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-
 COLOURS = ("red", "blue", "green", "yellow", "black", "white")
 PAIRS = tuple((a, (a + offset) % 6) for offset in range(1, 6) for a in range(6))
 PAIR_INDEX = {pair: index for index, pair in enumerate(PAIRS)}
@@ -70,8 +69,11 @@ def exact_int(value: Any, label: str) -> int:
 
 def pair_field(row: dict[str, Any], key: str) -> tuple[str, str]:
     value = row.get(key)
-    if (not isinstance(value, list) or len(value) != 2 or
-            any(type(colour) is not str or colour not in COLOURS for colour in value)):
+    if (
+        not isinstance(value, list)
+        or len(value) != 2
+        or any(type(colour) is not str or colour not in COLOURS for colour in value)
+    ):
         fail(f"{key} must contain two known colours")
     if value[0] == value[1]:
         fail(f"{key} must contain distinct colours")
@@ -81,13 +83,19 @@ def pair_field(row: dict[str, Any], key: str) -> tuple[str, str]:
 def winner(row: dict[str, Any]) -> tuple[str, str]:
     candidates = row.get("candidates")
     logits = row.get("label_logits")
-    if (not isinstance(candidates, list) or len(candidates) != 4 or
-            len(set(candidates)) != 4 or any(value not in COLOURS for value in candidates)):
+    if (
+        not isinstance(candidates, list)
+        or len(candidates) != 4
+        or len(set(candidates)) != 4
+        or any(value not in COLOURS for value in candidates)
+    ):
         fail("candidates must list four distinct colors")
     if not isinstance(logits, dict) or set(logits) != set(LABELS):
         fail("label_logits must contain exactly A, B, C and D")
-    if any(type(logits[label]) not in (int, float) or not math.isfinite(logits[label])
-           for label in LABELS):
+    if any(
+        type(logits[label]) not in (int, float) or not math.isfinite(logits[label])
+        for label in LABELS
+    ):
         fail("label_logits must be finite numbers")
     label = max(LABELS, key=logits.__getitem__)
     return label, candidates[LABELS.index(label)]
@@ -134,21 +142,24 @@ def matching_design(rows: list[dict[str, Any]]) -> dict[int, tuple[int, ...]]:
             ((fold + 2) % 5, (fold - 2) % 5),
         )
         expected_indices = {
-            PAIR_INDEX[edge] for first, second in fixed_edges
+            PAIR_INDEX[edge]
+            for first, second in fixed_edges
             for edge in ((first, second), (second, first))
         }
-        indices = tuple(sorted({
-            divmod(exact_int(row.get("profile_id"), "profile_id"), 32)[0]
-            for row in rows
-            if row.get("fold") == fold
-        }))
+        indices = tuple(
+            sorted(
+                {
+                    divmod(exact_int(row.get("profile_id"), "profile_id"), 32)[0]
+                    for row in rows
+                    if row.get("fold") == fold
+                }
+            )
+        )
         if len(indices) != 6:
             fail(f"factor {fold} does not contain six oriented pairs")
         if set(indices) != expected_indices:
             fail(f"factor {fold} disagrees with the declared K6 factorization")
-        observed_orientations = {
-            tuple(PAIRS[index]) for index in indices
-        }
+        observed_orientations = {tuple(PAIRS[index]) for index in indices}
         if any((b, a) not in observed_orientations for a, b in observed_orientations):
             fail(f"factor {fold} does not contain both orientations of each pair")
         unordered = {tuple(sorted(PAIRS[index])) for index in indices}
@@ -273,12 +284,21 @@ def validate_rows(rows: list[dict[str, Any]]) -> tuple[int, dict[int, tuple[int,
 
         class_name = stratum(noun, template, omit_noun, omit_template)
         semantic_context = (noun, template)
-        stimulus_key = (fold, omit_noun, omit_template, tuple(sorted(pair)), class_name, semantic_context,
-                        object_index)
+        stimulus_key = (
+            fold,
+            omit_noun,
+            omit_template,
+            tuple(sorted(pair)),
+            class_name,
+            semantic_context,
+            object_index,
+        )
         stim_value = (tuple(row["candidates"]), question_template)
         previous = stimuli.setdefault(stimulus_key, stim_value)
         if previous != stim_value:
-            fail("candidate menu or question differs across condition, source, order or orientation")
+            fail(
+                "candidate menu or question differs across condition, source, order or orientation"
+            )
 
     if sources_seen != set(SOURCES):
         fail("not all four message sources are present")
@@ -289,8 +309,11 @@ def validate_rows(rows: list[dict[str, Any]]) -> tuple[int, dict[int, tuple[int,
             fail(f"fit {fit} has an unexpected number of rows")
         for source in SOURCES:
             for condition in CONDITIONS:
-                subset = [row for row in group_rows
-                          if row["source"] == source and row["condition"] == condition]
+                subset = [
+                    row
+                    for row in group_rows
+                    if row["source"] == source and row["condition"] == condition
+                ]
                 if len(subset) != 96:
                     fail(f"fit {fit}, {source}, {condition}: expected 96 rows")
                 contexts = {row["context"] % 16 for row in subset}
@@ -305,11 +328,10 @@ def validate_rows(rows: list[dict[str, Any]]) -> tuple[int, dict[int, tuple[int,
                 if pairs != set(folds[fit[0]]):
                     fail(f"fit {fit}, {source}, {condition}: pair fold mismatch")
                 combinations = {
-                    (row["context"], row["profile_id"] // 32, row["object_index"])
-                    for row in subset
+                    (row["context"], row["profile_id"] // 32, row["object_index"]) for row in subset
                 }
                 if len(combinations) != 4 * 2 * 6 * 2:
-                    fail(f"fit {fit}, {source}, {condition}: orientation/order/query coverage mismatch")
+                    fail(f"fit {fit}, {source}, {condition}: orientation/order/query mismatch")
     return seed, folds
 
 
@@ -319,16 +341,26 @@ def scene_follow(row: dict[str, Any], target_pair: tuple[str, str]) -> bool:
     return predicted == target_pair[obj]
 
 
-def recount(rows: list[dict[str, Any]], seed: int, input_sha256: str,
-            ignored_preflight: int) -> dict[str, Any]:
+def recount(
+    rows: list[dict[str, Any]], seed: int, input_sha256: str, ignored_preflight: int
+) -> dict[str, Any]:
     keyed: dict[tuple[Any, ...], dict[str, dict[int, dict[str, Any]]]] = defaultdict(
         lambda: defaultdict(dict)
     )
     for row in rows:
         pair_index, _, noun, template, _ = profile_context(row["profile_id"])
         label = stratum(noun, template, row["omit_noun"], row["omit_template"])
-        scene_key = (row["source"], row["fold"], row["omit_noun"], row["omit_template"],
-                     label, tuple(row["ordered_pair"]), noun, template, row["context"])
+        scene_key = (
+            row["source"],
+            row["fold"],
+            row["omit_noun"],
+            row["omit_template"],
+            label,
+            tuple(row["ordered_pair"]),
+            noun,
+            template,
+            row["context"],
+        )
         condition = row["condition"]
         object_index = row["object_index"]
         if object_index in keyed[scene_key][condition]:
@@ -337,11 +369,14 @@ def recount(rows: list[dict[str, Any]], seed: int, input_sha256: str,
 
     cell_counts: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
     r16_counts: dict[tuple[str, str, int, int, int, tuple[str, str], int, int], dict] = {}
-    scenes_by_unit: dict[tuple[str, str, int, int, int, tuple[str, str], int, int],
-                         dict[tuple[int, str], bool]] = defaultdict(dict)
+    scenes_by_unit: dict[
+        tuple[str, str, int, int, int, tuple[str, str], int, int], dict[tuple[int, str], bool]
+    ] = defaultdict(dict)
 
     for scene_key, by_condition in keyed.items():
-        source, fold, omit_noun, omit_template, label, oriented_pair, noun, template, context = scene_key
+        source, fold, omit_noun, omit_template, label, oriented_pair, noun, template, context = (
+            scene_key
+        )
         if set(by_condition) != set(CONDITIONS):
             fail("scene lacks one of the three intervention conditions")
         for condition in CONDITIONS:
@@ -351,15 +386,15 @@ def recount(rows: list[dict[str, Any]], seed: int, input_sha256: str,
             reference = by_condition["intact"][object_index]
             for condition in CONDITIONS:
                 row = by_condition[condition][object_index]
-                if (row["candidates"] != reference["candidates"] or
-                        row["question_template"] != reference["question_template"]):
+                if (
+                    row["candidates"] != reference["candidates"]
+                    or row["question_template"] != reference["question_template"]
+                ):
                     fail("paired condition changed the candidate menu or question")
 
         pair = tuple(by_condition["intact"][0]["ordered_pair"])
         intact_ok = all(by_condition["intact"][q]["correct"] for q in (0, 1))
-        swapped_ok = all(
-            scene_follow(by_condition["swapped"][q], pair[::-1]) for q in (0, 1)
-        )
+        swapped_ok = all(scene_follow(by_condition["swapped"][q], pair[::-1]) for q in (0, 1))
         r_scene = intact_ok and swapped_ok
         counters = cell_counts[source, label]
         counters["scenes"] += 1
@@ -418,19 +453,21 @@ def recount(rows: list[dict[str, Any]], seed: int, input_sha256: str,
                 fail(f"{source}/{label}: expected 240 complete R16 units, got {units}")
             if counts["scenes"] != 960:
                 fail(f"{source}/{label}: expected 960 oriented scene/order units")
-            cells.append({
-                "source": source,
-                "stratum": label,
-                "n": 240,
-                "R16": counts["R16"],
-                "scenes": counts["scenes"],
-                "intact_both": counts["intact_both"],
-                "swapped_both_follow": counts["swapped_both_follow"],
-                "R_scene": counts["R_scene"],
-                "deranged_eligible_scenes": counts["deranged_eligible_scenes"],
-                "deranged_both_follow": counts["deranged_both_follow"],
-                "deranged_ineligible_scenes": counts["deranged_ineligible_scenes"],
-            })
+            cells.append(
+                {
+                    "source": source,
+                    "stratum": label,
+                    "n": 240,
+                    "R16": counts["R16"],
+                    "scenes": counts["scenes"],
+                    "intact_both": counts["intact_both"],
+                    "swapped_both_follow": counts["swapped_both_follow"],
+                    "R_scene": counts["R_scene"],
+                    "deranged_eligible_scenes": counts["deranged_eligible_scenes"],
+                    "deranged_both_follow": counts["deranged_both_follow"],
+                    "deranged_ineligible_scenes": counts["deranged_ineligible_scenes"],
+                }
+            )
 
     return {
         "schema": "hypneum.granite.double-recount.v1",

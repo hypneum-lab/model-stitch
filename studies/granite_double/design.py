@@ -1,9 +1,10 @@
 """D1 stimulus schedule, with no ML imports or model calls."""
-from itertools import product
-from pathlib import Path
+
 import json
 import random
 import sys
+from itertools import product
+from pathlib import Path
 
 COLORS = ("red", "blue", "green", "yellow", "black", "white")
 PAIRS = [(i, (i + offset) % 6) for offset in range(1, 6) for i in range(6)]
@@ -28,9 +29,15 @@ def make_fit(fold, n, t):
             train.append(context)
         if (noun - n) % 4 < 2 and (template - t) % 4 < 2:
             test.append(context)
-    return dict(fold=fold, n=n, t=t, test_pairs=held,
-                train_pairs=[i for i in range(30) if i not in held],
-                train_contexts=train, test_contexts=test)
+    return dict(
+        fold=fold,
+        n=n,
+        t=t,
+        test_pairs=held,
+        train_pairs=[i for i in range(30) if i not in held],
+        train_contexts=train,
+        test_contexts=test,
+    )
 
 
 def questions(seed):
@@ -61,16 +68,27 @@ def questions(seed):
                             p = PAIRS.index(edge[::-1] if flip else edge)
                             donor = PAIRS.index(other[::-1] if flip else other)
                             for q in range(2):
-                                queries.append(dict(seed=seed, profile_id=p * 32 + ctx, object_index=q,
-                                                    candidates=choices, question_template=prompts[q],
-                                                    deranged_id=donor * 32 + ctx))
+                                queries.append(
+                                    dict(
+                                        seed=seed,
+                                        profile_id=p * 32 + ctx,
+                                        object_index=q,
+                                        candidates=choices,
+                                        question_template=prompts[q],
+                                        deranged_id=donor * 32 + ctx,
+                                    )
+                                )
     return sorted(queries, key=lambda x: (x["profile_id"], x["object_index"]))
 
 
 def design():
-    return dict(colors=list(COLORS), seeds=list(SEEDS), alpha=ALPHA,
-                fits=[make_fit(*f) for f in product(range(5), range(4), range(4))],
-                queries=[q for seed in SEEDS for q in questions(seed)])
+    return dict(
+        colors=list(COLORS),
+        seeds=list(SEEDS),
+        alpha=ALPHA,
+        fits=[make_fit(*f) for f in product(range(5), range(4), range(4))],
+        queries=[q for seed in SEEDS for q in questions(seed)],
+    )
 
 
 if __name__ == "__main__":

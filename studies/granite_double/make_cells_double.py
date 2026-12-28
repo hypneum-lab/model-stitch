@@ -18,8 +18,14 @@ COLORS = ("red", "blue", "green", "yellow", "black", "white")
 PAIRS = tuple((i, (i + offset) % 6) for offset in range(1, 6) for i in range(6))
 SOURCES = ("delimiter_token", "second_colour_token", "two_slot", "two_slot_positional")
 CONDITIONS = ("intact", "swapped", "deranged")
-DIRECT = ("full_text", "full_text_sender_order", "no_message", "native_R0",
-          "text_first_only", "text_second_only")
+DIRECT = (
+    "full_text",
+    "full_text_sender_order",
+    "no_message",
+    "native_R0",
+    "text_first_only",
+    "text_second_only",
+)
 STRATA = ("both_new", "noun_new", "template_new", "familiar")
 LABELS = ("A", "B", "C", "D")
 EXPECTED_ROWS = 111_360
@@ -67,7 +73,9 @@ def expected_fit(fold, n, t):
         if (noun - n) % 4 < 2 and (template - t) % 4 < 2:
             test_contexts.append(context)
     return {
-        "fold": fold, "n": n, "t": t,
+        "fold": fold,
+        "n": n,
+        "t": t,
         "test_pairs": sorted(held),
         "train_pairs": [i for i in range(30) if i not in held],
         "train_contexts": train_contexts,
@@ -110,8 +118,12 @@ def validate_design(design):
         if not isinstance(q.get("question_template"), int) or q["question_template"] not in (0, 1):
             fail("design: gabarit de question invalide")
         menu = q.get("candidates")
-        if (not isinstance(menu, list) or len(menu) != 4 or len(set(menu)) != 4
-                or not set(menu) <= set(COLORS)):
+        if (
+            not isinstance(menu, list)
+            or len(menu) != 4
+            or len(set(menu)) != 4
+            or not set(menu) <= set(COLORS)
+        ):
             fail("design: menu de réponses invalide")
         donor = q.get("deranged_id")
         if not isinstance(donor, int) or not 0 <= donor < 960 or donor % 32 != pid % 32:
@@ -122,11 +134,16 @@ def validate_design(design):
             fail("design: le donneur doit venir d'une autre arête disjointe")
         if set(menu) != {COLORS[k] for k in (*PAIRS[p], *PAIRS[dp])}:
             fail("design: le menu doit contenir exactement les deux paires candidates")
-        fold = next(f for f in range(5)
-                    if set(PAIRS[p]) in [set(edge) for edge in matching(f)]
-                    or set(PAIRS[p]) in [set(edge[::-1]) for edge in matching(f)])
+        fold = next(
+            f
+            for f in range(5)
+            if set(PAIRS[p]) in [set(edge) for edge in matching(f)]
+            or set(PAIRS[p]) in [set(edge[::-1]) for edge in matching(f)]
+        )
         matching_edges = {frozenset(edge) for edge in matching(fold)}
-        if frozenset(PAIRS[dp]) not in matching_edges or frozenset(PAIRS[dp]) == frozenset(PAIRS[p]):
+        if frozenset(PAIRS[dp]) not in matching_edges or frozenset(PAIRS[dp]) == frozenset(
+            PAIRS[p]
+        ):
             fail("design: le donneur doit être une autre arête du même couplage")
         qmap[seed, pid, obj] = q
     if len(qmap) != 3840:
@@ -141,8 +158,10 @@ def validate_design(design):
                 if qs[0]["deranged_id"] != qs[1]["deranged_id"]:
                     fail("design: donneurs incohérents entre objets")
                 reverse = PAIRS.index(PAIRS[pair][::-1])
-                for twin in (reverse * 32 + context,
-                             pair * 32 + (context + 16 if context < 16 else context - 16)):
+                for twin in (
+                    reverse * 32 + context,
+                    pair * 32 + (context + 16 if context < 16 else context - 16),
+                ):
                     for obj in (0, 1):
                         original = qmap[seed, pair * 32 + context, obj]
                         permuted = qmap[seed, twin, obj]
@@ -254,7 +273,10 @@ def recount(design, row_path):
         if row.get("ordered_pair") != [COLORS[k] for k in PAIRS[pid // 32]]:
             fail(f"{where}: paire ordonnée incohérente")
         expected_stratum = stratum(pid % 32, fitkey[1], fitkey[2])
-        if pid // 32 not in fits[fitkey]["test_pairs"] or pid % 32 not in fits[fitkey]["test_contexts"]:
+        if (
+            pid // 32 not in fits[fitkey]["test_pairs"]
+            or pid % 32 not in fits[fitkey]["test_contexts"]
+        ):
             fail(f"{where}: profil hors du lot de test de son ajustement")
         expected_donor = pid
         if condition == "swapped":
@@ -292,13 +314,16 @@ def recount(design, row_path):
         fail(f"archive incomplète: {row_count} lignes, attendu {EXPECTED_ROWS}")
 
     for name in DIRECT:
-        if (seen["direct", name] != 1920
-                or direct_coverage[name] != {(pid, obj) for pid in range(960) for obj in (0, 1)}):
+        if seen["direct", name] != 1920 or direct_coverage[name] != {
+            (pid, obj) for pid in range(960) for obj in (0, 1)
+        }:
             fail(f"contrôle direct incomplet: {name}")
     if seen["self"] != 7680:
         fail("contrôle receiver_to_receiver incomplet")
     for fitkey, fit in fits.items():
-        expected_profiles = {p * 32 + ctx for p in fit["test_pairs"] for ctx in fit["test_contexts"]}
+        expected_profiles = {
+            p * 32 + ctx for p in fit["test_pairs"] for ctx in fit["test_contexts"]
+        }
         expected_queries = {(pid, obj) for pid in expected_profiles for obj in (0, 1)}
         if self_coverage[fitkey] != expected_queries:
             fail(f"couverture receiver_to_receiver incomplète: {fitkey}")
@@ -307,8 +332,9 @@ def recount(design, row_path):
             if seen["experiment", source, condition] != 7680:
                 fail(f"cellules expérimentales incomplètes: {source}/{condition}")
             for fitkey, fit in fits.items():
-                expected_profiles = {p * 32 + ctx for p in fit["test_pairs"]
-                                     for ctx in fit["test_contexts"]}
+                expected_profiles = {
+                    p * 32 + ctx for p in fit["test_pairs"] for ctx in fit["test_contexts"]
+                }
                 expected_queries = {(pid, obj) for pid in expected_profiles for obj in (0, 1)}
                 if fit_coverage[fitkey, source, condition] != expected_queries:
                     fail(f"couverture incomplète ou dupliquée: {fitkey}/{source}/{condition}")
@@ -323,27 +349,44 @@ def recount(design, row_path):
                 for template in range(4):
                     vals = direct[name, order, obj, template]
                     correct = sum(bool(x["correct"]) for x in vals)
-                    check["by_profile_template"].append({
-                        "order": order, "object_index": obj, "profile_template": template,
-                        "n": len(vals), "correct": correct, "accuracy": correct / len(vals) if vals else None,
-                    })
+                    check["by_profile_template"].append(
+                        {
+                            "order": order,
+                            "object_index": obj,
+                            "profile_template": template,
+                            "n": len(vals),
+                            "correct": correct,
+                            "accuracy": correct / len(vals) if vals else None,
+                        }
+                    )
         rate = sum(x["correct"] for x in check["by_profile_template"]) / 1920
         by_order_object = []
         for order in ("forward", "reversed"):
             for obj in (0, 1):
                 vals = [row for template in range(4) for row in direct[name, order, obj, template]]
                 correct = sum(bool(x["correct"]) for x in vals)
-                by_order_object.append({"order": order, "object_index": obj, "n": len(vals),
-                                        "correct": correct,
-                                        "accuracy": correct / len(vals) if vals else None})
+                by_order_object.append(
+                    {
+                        "order": order,
+                        "object_index": obj,
+                        "n": len(vals),
+                        "correct": correct,
+                        "accuracy": correct / len(vals) if vals else None,
+                    }
+                )
         check["accuracy"] = rate
         check["by_order_object"] = by_order_object
         if name in ("full_text", "full_text_sender_order", "no_message", "native_R0"):
             check["threshold_applicable"] = True
             check["protocol_threshold_met"] = all(
-                x["n"] == 480 and ((0.20 <= x["accuracy"] <= 0.30)
-                                   if name == "no_message" else x["accuracy"] >= 0.95)
-                for x in by_order_object if x["accuracy"] is not None
+                x["n"] == 480
+                and (
+                    (0.20 <= x["accuracy"] <= 0.30)
+                    if name == "no_message"
+                    else x["accuracy"] >= 0.95
+                )
+                for x in by_order_object
+                if x["accuracy"] is not None
             ) and all(x["accuracy"] is not None for x in by_order_object)
         else:
             check["threshold_applicable"] = False
@@ -352,12 +395,22 @@ def recount(design, row_path):
 
     self_checks = []
     for obj in (0, 1):
-        vals = [row for (fitkey, object_index), group in self_control.items()
-                if object_index == obj for row in group]
+        vals = [
+            row
+            for (fitkey, object_index), group in self_control.items()
+            if object_index == obj
+            for row in group
+        ]
         correct = sum(bool(x["correct"]) for x in vals)
-        self_checks.append({"object_index": obj, "n": len(vals), "correct": correct,
-                            "accuracy": correct / len(vals) if vals else None,
-                            "protocol_threshold_met": len(vals) == 3840 and correct / len(vals) >= 0.95})
+        self_checks.append(
+            {
+                "object_index": obj,
+                "n": len(vals),
+                "correct": correct,
+                "accuracy": correct / len(vals) if vals else None,
+                "protocol_threshold_met": len(vals) == 3840 and correct / len(vals) >= 0.95,
+            }
+        )
 
     cells_by_unit = {}
     for (fitkey, source, condition, pid, obj), entry in experiment.items():
@@ -380,24 +433,37 @@ def recount(design, row_path):
         intact_rows, swapped_rows, deranged_rows = [], [], []
         for profile in profile_ids:
             variants = unit["profiles"][profile]
-            for cond, dest in (("intact", intact_rows), ("swapped", swapped_rows), ("deranged", deranged_rows)):
+            for cond, dest in (
+                ("intact", intact_rows),
+                ("swapped", swapped_rows),
+                ("deranged", deranged_rows),
+            ):
                 if cond not in variants or set(variants[cond]) != {0, 1}:
                     fail(f"R16: lignes {cond} manquantes pour profil {profile}")
                 dest.extend(variants[cond][obj] for obj in (0, 1))
         intact_ok = all(row["correct"] for row in intact_rows)
         swap_follow_ok = all(row["follows_donor"] for row in swapped_rows)
         deranged_follow = sum(row["follows_donor"] for row in deranged_rows)
-        details.append({
-            "fold": fitkey[0], "omit_noun": fitkey[1], "omit_template": fitkey[2],
-            "source": source, "stratum": st, "pair_index": pair,
-            "pair_colors": [COLORS[k] for k in PAIRS[pair]],
-            "base_context": base_ctx, "template": factors(base_ctx)[1],
-            "profiles": profile_ids, "intact_correct_of_8": sum(r["correct"] for r in intact_rows),
-            "swapped_follow_of_8": sum(r["follows_donor"] for r in swapped_rows),
-            "deranged_follow_of_8": deranged_follow,
-            "r16": bool(intact_ok and swap_follow_ok),
-            "intact_ok": bool(intact_ok), "swapped_follow_ok": bool(swap_follow_ok),
-        })
+        details.append(
+            {
+                "fold": fitkey[0],
+                "omit_noun": fitkey[1],
+                "omit_template": fitkey[2],
+                "source": source,
+                "stratum": st,
+                "pair_index": pair,
+                "pair_colors": [COLORS[k] for k in PAIRS[pair]],
+                "base_context": base_ctx,
+                "template": factors(base_ctx)[1],
+                "profiles": profile_ids,
+                "intact_correct_of_8": sum(r["correct"] for r in intact_rows),
+                "swapped_follow_of_8": sum(r["follows_donor"] for r in swapped_rows),
+                "deranged_follow_of_8": deranged_follow,
+                "r16": bool(intact_ok and swap_follow_ok),
+                "intact_ok": bool(intact_ok),
+                "swapped_follow_ok": bool(swap_follow_ok),
+            }
+        )
 
     cell_summaries = []
     for source in SOURCES:
@@ -408,26 +474,46 @@ def recount(design, row_path):
             r16 = sum(x["r16"] for x in group)
             intact = sum(x["intact_ok"] for x in group)
             swapped = sum(x["swapped_follow_ok"] for x in group)
-            cell_summaries.append({
-                "source": source, "stratum": st, "R16": r16, "n": 240,
-                "intact_all8": intact, "swapped_follow_all8": swapped,
-                "r16_rate": r16 / 240,
-                "by_matching_fold": [
-                    {"fold": fold, "R16": sum(x["r16"] for x in group if x["fold"] == fold), "n": 48}
-                    for fold in range(5)
-                ],
-                "by_profile_template": [
-                    {"template": t, "R16": sum(x["r16"] for x in group if x["template"] == t),
-                     "n": sum(x["template"] == t for x in group)} for t in range(4)
-                ],
-            })
+            cell_summaries.append(
+                {
+                    "source": source,
+                    "stratum": st,
+                    "R16": r16,
+                    "n": 240,
+                    "intact_all8": intact,
+                    "swapped_follow_all8": swapped,
+                    "r16_rate": r16 / 240,
+                    "by_matching_fold": [
+                        {
+                            "fold": fold,
+                            "R16": sum(x["r16"] for x in group if x["fold"] == fold),
+                            "n": 48,
+                        }
+                        for fold in range(5)
+                    ],
+                    "by_profile_template": [
+                        {
+                            "template": t,
+                            "R16": sum(x["r16"] for x in group if x["template"] == t),
+                            "n": sum(x["template"] == t for x in group),
+                        }
+                        for t in range(4)
+                    ],
+                }
+            )
 
     paired = {}
     for st in STRATA:
-        a = {(x["pair_index"], x["base_context"]): x for x in details
-             if x["source"] == "second_colour_token" and x["stratum"] == st}
-        b = {(x["pair_index"], x["base_context"]): x for x in details
-             if x["source"] == "delimiter_token" and x["stratum"] == st}
+        a = {
+            (x["pair_index"], x["base_context"]): x
+            for x in details
+            if x["source"] == "second_colour_token" and x["stratum"] == st
+        }
+        b = {
+            (x["pair_index"], x["base_context"]): x
+            for x in details
+            if x["source"] == "delimiter_token" and x["stratum"] == st
+        }
         if set(a) != set(b) or len(a) != 240:
             fail(f"comparaison appariée incomplète: {st}")
         second_only, end_only, ties = [], [], []
@@ -447,47 +533,80 @@ def recount(design, row_path):
             by_template[template, "second_only"] += int(av and not bv)
             by_template[template, "end_only"] += int(bv and not av)
         paired[st] = {
-            "n": 240, "second_only": len(second_only), "end_only": len(end_only),
-            "ties": len(ties), "net_second_minus_end": len(second_only) - len(end_only),
+            "n": 240,
+            "second_only": len(second_only),
+            "end_only": len(end_only),
+            "ties": len(ties),
+            "net_second_minus_end": len(second_only) - len(end_only),
             "second_only_units": [list(x) for x in second_only],
             "end_only_units": [list(x) for x in end_only],
-            "by_matching_fold": [{"fold": f, "second_only": by_fold[f, "second_only"],
-                                  "end_only": by_fold[f, "end_only"], "n": 48} for f in range(5)],
-            "by_profile_template": [{"template": t,
-                                     "second_only": by_template[t, "second_only"],
-                                     "end_only": by_template[t, "end_only"],
-                                     "n": sum(x["template"] == t for x in a.values())}
-                                    for t in range(4)],
+            "by_matching_fold": [
+                {
+                    "fold": f,
+                    "second_only": by_fold[f, "second_only"],
+                    "end_only": by_fold[f, "end_only"],
+                    "n": 48,
+                }
+                for f in range(5)
+            ],
+            "by_profile_template": [
+                {
+                    "template": t,
+                    "second_only": by_template[t, "second_only"],
+                    "end_only": by_template[t, "end_only"],
+                    "n": sum(x["template"] == t for x in a.values()),
+                }
+                for t in range(4)
+            ],
         }
 
     answer_rates = []
     for source in SOURCES:
         for st in STRATA:
             for obj in (0, 1):
-                selected = [entry for (fitkey, src, cond, pid, ob), entry in experiment.items()
-                            if src == source and cond == "intact" and entry["stratum"] == st and ob == obj]
+                selected = [
+                    entry
+                    for (fitkey, src, cond, pid, ob), entry in experiment.items()
+                    if src == source and cond == "intact" and entry["stratum"] == st and ob == obj
+                ]
                 n = len(selected)
                 correct = sum(x["correct"] for x in selected)
-                answer_rates.append({"source": source, "stratum": st, "object_index": obj,
-                                     "n": n, "correct": correct,
-                                     "accuracy": correct / n if n else None})
+                answer_rates.append(
+                    {
+                        "source": source,
+                        "stratum": st,
+                        "object_index": obj,
+                        "n": n,
+                        "correct": correct,
+                        "accuracy": correct / n if n else None,
+                    }
+                )
 
     two_slot_i8 = []
     for st in STRATA:
         group = [x for x in details if x["source"] == "two_slot" and x["stratum"] == st]
         count = sum(x["intact_ok"] for x in group)
-        two_slot_i8.append({"stratum": st, "I8": count, "n": 240, "rate": count / 240,
-                            "protocol_threshold_met": count / 240 >= 0.90})
+        two_slot_i8.append(
+            {
+                "stratum": st,
+                "I8": count,
+                "n": 240,
+                "rate": count / 240,
+                "protocol_threshold_met": count / 240 >= 0.90,
+            }
+        )
 
     for st in STRATA:
         if sum(x["stratum"] == st and x["source"] == "two_slot" for x in details) != 240:
             fail(f"I8: strate incomplète {st}")
     return {
-        "schema": "hypneum.granite_double.cells.v1", "seed": seed,
+        "schema": "hypneum.granite_double.cells.v1",
+        "seed": seed,
         "design_sha256": None,
         "rows": {"n": row_count, "expected": EXPECTED_ROWS},
         "estimand": {
-            "unit": "paire non ordonnée × contexte de base; R16 demande 8/8 intact et 8/8 suivi donneur sous permutation",
+            "unit": "paire non ordonnée × contexte de base;"
+            " R16 demande 8/8 intact et 8/8 suivi donneur sous permutation",
             "strata": list(STRATA),
             "primary_stratum_for_synthesis": "template_new",
             "scientific_verdict": None,
@@ -498,13 +617,19 @@ def recount(design, row_path):
         "intact_accuracy_by_question": answer_rates,
         "controls": {"direct": direct_checks, "receiver_to_receiver": self_checks},
         "unit_details": details,
-        "checks": {"complete_archive": True, "unique_choices": True,
-                    "design_coverage": True,
-                    "direct_thresholds_met": all(direct_checks[name]["protocol_threshold_met"]
-                                                  for name in ("full_text", "full_text_sender_order",
-                                                               "no_message", "native_R0")),
-                    "receiver_to_receiver_thresholds_met": all(x["protocol_threshold_met"] for x in self_checks),
-                    "two_slot_I8_thresholds_met": all(x["protocol_threshold_met"] for x in two_slot_i8)},
+        "checks": {
+            "complete_archive": True,
+            "unique_choices": True,
+            "design_coverage": True,
+            "direct_thresholds_met": all(
+                direct_checks[name]["protocol_threshold_met"]
+                for name in ("full_text", "full_text_sender_order", "no_message", "native_R0")
+            ),
+            "receiver_to_receiver_thresholds_met": all(
+                x["protocol_threshold_met"] for x in self_checks
+            ),
+            "two_slot_I8_thresholds_met": all(x["protocol_threshold_met"] for x in two_slot_i8),
+        },
     }
 
 
@@ -521,11 +646,16 @@ def main():
     with args.cells.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         stream.write("\n")
-    primary = next(x for x in result["cells"]
-                   if x["source"] == "second_colour_token" and x["stratum"] == "template_new")
-    print(f"seed={result['seed']} rows={result['rows']['n']} cells={len(result['cells'])} "
-          f"template_new second_colour R16={primary['R16']}/{primary['n']} "
-          f"scientific_verdict=not_assigned")
+    primary = next(
+        x
+        for x in result["cells"]
+        if x["source"] == "second_colour_token" and x["stratum"] == "template_new"
+    )
+    print(
+        f"seed={result['seed']} rows={result['rows']['n']} cells={len(result['cells'])} "
+        f"template_new second_colour R16={primary['R16']}/{primary['n']} "
+        f"scientific_verdict=not_assigned"
+    )
 
 
 if __name__ == "__main__":

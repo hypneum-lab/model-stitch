@@ -26,7 +26,6 @@ It does not inspect model logits or claim scientific success.
 from __future__ import annotations
 
 import copy
-import itertools
 import hashlib
 import json
 import math
@@ -92,8 +91,9 @@ def pair_id_edge(pair_id: int) -> tuple[int, int]:
 
 def parse_int_ids(value: Any, allowed: set[int], label: str) -> set[int]:
     require(isinstance(value, list), f"{label} must be a JSON array")
-    require(all(type(item) is int and item in allowed for item in value),
-            f"{label} has an invalid ID")
+    require(
+        all(type(item) is int and item in allowed for item in value), f"{label} has an invalid ID"
+    )
     require(len(value) == len(set(value)), f"{label} has duplicate IDs")
     return set(value)
 
@@ -101,14 +101,25 @@ def parse_int_ids(value: Any, allowed: set[int], label: str) -> set[int]:
 def audit(design: Any) -> dict[str, Any]:
     require(isinstance(design, dict), "design root must be a JSON object")
     colors = design.get("colors")
-    require(isinstance(colors, list) and len(colors) == 6 and
-            all(isinstance(c, str) and c for c in colors) and len(set(colors)) == 6,
-            "colors must be six unique nonempty strings")
-    require(design.get("seeds") == [28101, 28102],
-            "seeds must be the two new campaign seeds [28101, 28102]")
+    require(
+        isinstance(colors, list)
+        and len(colors) == 6
+        and all(isinstance(c, str) and c for c in colors)
+        and len(set(colors)) == 6,
+        "colors must be six unique nonempty strings",
+    )
+    require(
+        design.get("seeds") == [28101, 28102],
+        "seeds must be the two new campaign seeds [28101, 28102]",
+    )
     alpha = design.get("alpha")
-    require(isinstance(alpha, (int, float)) and not isinstance(alpha, bool) and
-            math.isfinite(alpha) and alpha == 0.001, "alpha must be exactly 0.001")
+    require(
+        isinstance(alpha, (int, float))
+        and not isinstance(alpha, bool)
+        and math.isfinite(alpha)
+        and alpha == 0.001,
+        "alpha must be exactly 0.001",
+    )
 
     colors = tuple(colors)
     all_directed = set(range(30))
@@ -136,54 +147,84 @@ def audit(design: Any) -> dict[str, Any]:
         require(fit_id not in fit_by_id, f"duplicate fit {fit_id}")
 
         test_pair_ids = parse_int_ids(fit.get("test_pairs"), all_directed, f"{fit_id} test_pairs")
-        train_pair_ids = parse_int_ids(fit.get("train_pairs"), all_directed, f"{fit_id} train_pairs")
-        require(len(test_pair_ids) == 6 and len(train_pair_ids) == 24,
-                f"{fit_id}: expected six test and 24 train directed pairs")
-        require(not train_pair_ids & test_pair_ids and train_pair_ids | test_pair_ids == all_directed,
-                f"{fit_id}: directed-pair split has leakage or omission")
+        train_pair_ids = parse_int_ids(
+            fit.get("train_pairs"), all_directed, f"{fit_id} train_pairs"
+        )
+        require(
+            len(test_pair_ids) == 6 and len(train_pair_ids) == 24,
+            f"{fit_id}: expected six test and 24 train directed pairs",
+        )
+        require(
+            not train_pair_ids & test_pair_ids and train_pair_ids | test_pair_ids == all_directed,
+            f"{fit_id}: directed-pair split has leakage or omission",
+        )
         undirected = frozenset(tuple(sorted(pair_id_edge(i))) for i in test_pair_ids)
         require(len(undirected) == 3, f"{fit_id}: test must contain three edges")
-        require(all(
-            canonical_pair_id(*reversed(pair_id_edge(i))) in test_pair_ids for i in test_pair_ids
-        ), f"{fit_id}: a test edge is missing its reverse orientation")
+        require(
+            all(
+                canonical_pair_id(*reversed(pair_id_edge(i))) in test_pair_ids
+                for i in test_pair_ids
+            ),
+            f"{fit_id}: a test edge is missing its reverse orientation",
+        )
         require(undirected in matching_to_fold, f"{fit_id}: test edges are not a perfect matching")
-        require(fold_edges.setdefault(fold, undirected) == undirected,
-                f"fold {fold}: matchings vary across context fits")
-        require(train_pair_ids == all_directed - test_pair_ids,
-                f"{fit_id}: train pairs are not the complement of the test matching")
+        require(
+            fold_edges.setdefault(fold, undirected) == undirected,
+            f"fold {fold}: matchings vary across context fits",
+        )
+        require(
+            train_pair_ids == all_directed - test_pair_ids,
+            f"{fit_id}: train pairs are not the complement of the test matching",
+        )
 
-        train_context_ids = parse_int_ids(fit.get("train_contexts"), set(range(32)),
-                                          f"{fit_id} train_contexts")
-        test_context_ids = parse_int_ids(fit.get("test_contexts"), set(range(32)),
-                                         f"{fit_id} test_contexts")
+        train_context_ids = parse_int_ids(
+            fit.get("train_contexts"), set(range(32)), f"{fit_id} train_contexts"
+        )
+        test_context_ids = parse_int_ids(
+            fit.get("test_contexts"), set(range(32)), f"{fit_id} test_contexts"
+        )
         expected_train, expected_test = all_expected_contexts(n, t, (0, 1))
-        require(len(train_context_ids) == 18 and train_context_ids == expected_train,
-                f"{fit_id}: contexts must exclude noun n OR template t (3×3×2 train)")
-        require(len(test_context_ids) == 8 and test_context_ids == expected_test,
-                f"{fit_id}: test contexts must be four adjacent cells × two orders")
+        require(
+            len(train_context_ids) == 18 and train_context_ids == expected_train,
+            f"{fit_id}: contexts must exclude noun n OR template t (3×3×2 train)",
+        )
+        require(
+            len(test_context_ids) == 8 and test_context_ids == expected_test,
+            f"{fit_id}: test contexts must be four adjacent cells × two orders",
+        )
         adjacent_n, adjacent_t = (n + 1) % 4, (t + 1) % 4
         expected_context_overlap = {
-            order * 16 + ((adjacent_t - adjacent_n) % 4) * 4 + adjacent_n
-            for order in (0, 1)
+            order * 16 + ((adjacent_t - adjacent_n) % 4) * 4 + adjacent_n for order in (0, 1)
         }
-        require(train_context_ids & test_context_ids == expected_context_overlap,
-                f"{fit_id}: only the adjacent familiar context in both orders may overlap")
+        require(
+            train_context_ids & test_context_ids == expected_context_overlap,
+            f"{fit_id}: only the adjacent familiar context in both orders may overlap",
+        )
         fit_by_id[fit_id] = (train_pair_ids, test_pair_ids, train_context_ids, test_context_ids)
-        budget_rows.add((len(train_pair_ids) * len(train_context_ids),
-                         len(test_pair_ids) * len(test_context_ids)))
-    require(set(fit_by_id) == {(fold, n, t) for fold in range(5)
-                               for n in range(4) for t in range(4)},
-            "all 5×4×4 fit combinations are required")
-    require(len(fold_edges) == 5 and set().union(*fold_edges.values()) == all_undirected and
-            sum(len(edge_set) for edge_set in fold_edges.values()) == 15,
-            "five perfect matchings must partition all 15 unordered edges")
-    require(budget_rows == {(432, 48)},
-            "training and test budgets must match across all 80 fits")
+        budget_rows.add(
+            (
+                len(train_pair_ids) * len(train_context_ids),
+                len(test_pair_ids) * len(test_context_ids),
+            )
+        )
+    require(
+        set(fit_by_id) == {(fold, n, t) for fold in range(5) for n in range(4) for t in range(4)},
+        "all 5×4×4 fit combinations are required",
+    )
+    require(
+        len(fold_edges) == 5
+        and set().union(*fold_edges.values()) == all_undirected
+        and sum(len(edge_set) for edge_set in fold_edges.values()) == 15,
+        "five perfect matchings must partition all 15 unordered edges",
+    )
+    require(budget_rows == {(432, 48)}, "training and test budgets must match across all 80 fits")
 
     # A test profile must use the exact pair and context memberships for its fit.
     queries = design.get("queries")
-    require(isinstance(queries, list) and len(queries) == 2 * 30 * 32 * 2,
-            "queries must contain 3,840 rows across two seeds")
+    require(
+        isinstance(queries, list) and len(queries) == 2 * 30 * 32 * 2,
+        "queries must contain 3,840 rows across two seeds",
+    )
     expected_seeds = set(design["seeds"])
     query_by_key = {}
     for row in queries:
@@ -197,46 +238,70 @@ def audit(design: Any) -> dict[str, Any]:
         require(key not in query_by_key, f"duplicate query row {key}")
         query_by_key[key] = row
         candidate_list = row.get("candidates")
-        require(isinstance(candidate_list, list) and len(candidate_list) == 4 and
-                all(isinstance(c, str) and c in colors for c in candidate_list) and
-                len(set(candidate_list)) == 4, f"{key}: candidates must be four unique colors")
+        require(
+            isinstance(candidate_list, list)
+            and len(candidate_list) == 4
+            and all(isinstance(c, str) and c in colors for c in candidate_list)
+            and len(set(candidate_list)) == 4,
+            f"{key}: candidates must be four unique colors",
+        )
         question = row.get("question_template")
-        require(type(question) is int and question in (0, 1),
-                f"{key}: question_template must be 0 or 1")
+        require(
+            type(question) is int and question in (0, 1), f"{key}: question_template must be 0 or 1"
+        )
         donor_id = row.get("deranged_id")
-        require(type(donor_id) is int and donor_id in range(960),
-                f"{key}: deranged_id must be a profile ID")
+        require(
+            type(donor_id) is int and donor_id in range(960),
+            f"{key}: deranged_id must be a profile ID",
+        )
         pair_idx, context_id = divmod(profile_id, 32)
         source_edge = tuple(sorted(pair_id_edge(pair_idx)))
         donor_pair_idx, donor_context = divmod(donor_id, 32)
         require(donor_context == context_id, f"{key}: deranged donor changes context")
         donor_edge = tuple(sorted(pair_id_edge(donor_pair_idx)))
         # Every edge belongs to exactly one one-factorization block.
-        source_folds = [f for f, edges in enumerate(factorization)
-                        if source_edge in {tuple(sorted(edge)) for edge in edges}]
+        source_folds = [
+            f
+            for f, edges in enumerate(factorization)
+            if source_edge in {tuple(sorted(edge)) for edge in edges}
+        ]
         require(len(source_folds) == 1, "source edge lacks a unique matching")
         fold = source_folds[0]
         matching_edges = [tuple(sorted(edge)) for edge in factorization[fold]]
         position = matching_edges.index(source_edge)
-        shift = (matching_edges.index(donor_edge) - position) % 3 if donor_edge in matching_edges else 0
+        shift = (
+            (matching_edges.index(donor_edge) - position) % 3 if donor_edge in matching_edges else 0
+        )
         require(shift in (1, 2), f"{key}: donor must be a non-self cyclic matching rotation")
         source_colors = {colors[index] for index in source_edge}
         donor_colors = {colors[index] for index in donor_edge}
-        require(set(candidate_list) == source_colors | donor_colors and len(source_colors | donor_colors) == 4,
-                f"{key}: candidate menu must equal source and deranged donor colors")
+        require(
+            set(candidate_list) == source_colors | donor_colors
+            and len(source_colors | donor_colors) == 4,
+            f"{key}: candidate menu must equal source and deranged donor colors",
+        )
 
-    require(set(query_by_key) == {
-        (seed, profile_id, obj)
-        for seed in expected_seeds for profile_id in range(960) for obj in (0, 1)
-    }, "query coverage must include both objects for all profiles and seeds")
+    require(
+        set(query_by_key)
+        == {
+            (seed, profile_id, obj)
+            for seed in expected_seeds
+            for profile_id in range(960)
+            for obj in (0, 1)
+        },
+        "query coverage must include both objects for all profiles and seeds",
+    )
 
     # Query prompts and menus are kept fixed under pair orientation and mention-order flips.
     paired_by_condition = {}
     for seed in sorted(expected_seeds):
         for pair_idx in range(30):
             edge = tuple(sorted(pair_id_edge(pair_idx)))
-            fold = next(f for f, edges in enumerate(factorization)
-                        if edge in {tuple(sorted(e)) for e in edges})
+            fold = next(
+                f
+                for f, edges in enumerate(factorization)
+                if edge in {tuple(sorted(e)) for e in edges}
+            )
             for base_context in range(16):
                 menus = []
                 for obj in (0, 1):
@@ -251,15 +316,21 @@ def audit(design: Any) -> dict[str, Any]:
                             variants.append((tuple(row["candidates"]), row["question_template"]))
                             donor_id = row["deranged_id"]
                             donor_edges.add(tuple(sorted(pair_id_edge(donor_id // 32))))
-                    require(len(variants) == 4 and len(set(variants)) == 1,
-                            "candidate order and question template must be identical across "
-                            "pair orientations and mention orders")
-                    require(len(donor_edges) == 1,
-                            "deranged matching edge must be identical across orientation and order")
+                    require(
+                        len(variants) == 4 and len(set(variants)) == 1,
+                        "candidate order and question template must be identical across "
+                        "pair orientations and mention orders",
+                    )
+                    require(
+                        len(donor_edges) == 1,
+                        "deranged matching edge must be identical across orientation and order",
+                    )
                     paired_by_condition[(seed, edge, base_context, obj)] = variants[0]
                     menus.extend(variant[0] for variant in variants)
-                require(len(set(menus)) == 1,
-                        "candidate menu must be identical across objects, orientations, and orders")
+                require(
+                    len(set(menus)) == 1,
+                    "candidate menu must be identical across objects, orientations, and orders",
+                )
 
     for seed in expected_seeds:
         for fit_id, (_, test_pairs, _, test_contexts) in fit_by_id.items():
@@ -268,8 +339,10 @@ def audit(design: Any) -> dict[str, Any]:
                 for context_id in test_contexts:
                     profile_id = pair_id * 32 + context_id
                     for obj in (0, 1):
-                        require((seed, profile_id, obj) in query_by_key,
-                                "test query missing from design")
+                        require(
+                            (seed, profile_id, obj) in query_by_key,
+                            "test query missing from design",
+                        )
     return {
         "valid": True,
         "seeds": sorted(expected_seeds),
@@ -294,29 +367,30 @@ def synthetic_design() -> dict[str, Any]:
     fits = []
     for fold, edges in enumerate(factor):
         edge_set = {tuple(sorted(edge)) for edge in edges}
-        test_ids = {
-            index for index in all_ids
-            if tuple(sorted(pair_id_edge(index))) in edge_set
-        }
+        test_ids = {index for index in all_ids if tuple(sorted(pair_id_edge(index))) in edge_set}
         for n in range(4):
             for t in range(4):
                 train_contexts, test_contexts = all_expected_contexts(n, t, (0, 1))
-                fits.append({
-                    "fold": fold, "n": n, "t": t,
-                    "train_pairs": sorted(all_ids - test_ids),
-                    "test_pairs": sorted(test_ids),
-                    "train_contexts": sorted(train_contexts),
-                    "test_contexts": sorted(test_contexts),
-                })
+                fits.append(
+                    {
+                        "fold": fold,
+                        "n": n,
+                        "t": t,
+                        "train_pairs": sorted(all_ids - test_ids),
+                        "test_pairs": sorted(test_ids),
+                        "train_contexts": sorted(train_contexts),
+                        "test_contexts": sorted(test_contexts),
+                    }
+                )
 
     def donor(pair_idx: int) -> int:
         edge = tuple(sorted(pair_id_edge(pair_idx)))
-        fold = next(f for f, edges in enumerate(factor)
-                    if edge in {tuple(sorted(e)) for e in edges})
+        fold = next(
+            f for f, edges in enumerate(factor) if edge in {tuple(sorted(e)) for e in edges}
+        )
         matching = [tuple(sorted(e)) for e in factor[fold]]
         pos = matching.index(edge)
         target = matching[(pos + 1) % 3]
-        ordered = pair_id_edge(pair_idx)
         for index in all_ids:
             if tuple(sorted(pair_id_edge(index))) == target:
                 candidate = pair_id_edge(index)
@@ -335,17 +409,22 @@ def synthetic_design() -> dict[str, Any]:
                 for base in range(16):
                     context = order * 16 + base
                     for obj in (0, 1):
-                        queries.append({
-                            "seed": seed,
-                            "profile_id": pair_idx * 32 + context,
-                            "object_index": obj,
-                            "candidates": sorted(menu),
-                            "question_template": obj,
-                            "deranged_id": donor_idx * 32 + context,
-                        })
+                        queries.append(
+                            {
+                                "seed": seed,
+                                "profile_id": pair_idx * 32 + context,
+                                "object_index": obj,
+                                "candidates": sorted(menu),
+                                "question_template": obj,
+                                "deranged_id": donor_idx * 32 + context,
+                            }
+                        )
     return {
-        "colors": colors, "seeds": [28101, 28102], "alpha": 0.001,
-        "fits": fits, "queries": queries,
+        "colors": colors,
+        "seeds": [28101, 28102],
+        "alpha": 0.001,
+        "fits": fits,
+        "queries": queries,
     }
 
 
@@ -353,7 +432,9 @@ def self_test() -> dict[str, Any]:
     design = synthetic_design()
     clean = audit(design)
     mutated = copy.deepcopy(design)
-    target = next(fit for fit in mutated["fits"] if fit["fold"] == 0 and fit["n"] == 0 and fit["t"] == 0)
+    target = next(
+        fit for fit in mutated["fits"] if fit["fold"] == 0 and fit["n"] == 0 and fit["t"] == 0
+    )
     target["train_contexts"][0] = target["test_contexts"][0]
     context_leak_rejected = pair_leak_rejected = False
     try:
@@ -362,16 +443,21 @@ def self_test() -> dict[str, Any]:
         context_leak_rejected = True
     require(context_leak_rejected, "synthetic context leakage was not detected")
     mutated = copy.deepcopy(design)
-    target = next(fit for fit in mutated["fits"] if fit["fold"] == 0 and fit["n"] == 0 and fit["t"] == 0)
+    target = next(
+        fit for fit in mutated["fits"] if fit["fold"] == 0 and fit["n"] == 0 and fit["t"] == 0
+    )
     target["train_pairs"][0] = target["test_pairs"][0]
     try:
         audit(mutated)
     except ValueError:
         pair_leak_rejected = True
     require(pair_leak_rejected, "synthetic pair leakage was not detected")
-    return {"valid": True, "synthetic_clean_fit_count": clean["fit_count"],
-            "synthetic_context_leak_rejected": context_leak_rejected,
-            "synthetic_pair_leak_rejected": pair_leak_rejected}
+    return {
+        "valid": True,
+        "synthetic_clean_fit_count": clean["fit_count"],
+        "synthetic_context_leak_rejected": context_leak_rejected,
+        "synthetic_pair_leak_rejected": pair_leak_rejected,
+    }
 
 
 def main() -> int:
@@ -383,8 +469,12 @@ def main() -> int:
         print(json.dumps(result, sort_keys=True, separators=(",", ":")))
         return 0 if result.get("valid") else 1
     if len(sys.argv) != 2:
-        print(json.dumps({"valid": False, "error": "usage: audit_design.py DESIGN.json | --self-test"},
-                         separators=(",", ":")))
+        print(
+            json.dumps(
+                {"valid": False, "error": "usage: audit_design.py DESIGN.json | --self-test"},
+                separators=(",", ":"),
+            )
+        )
         return 2
     try:
         raw = Path(sys.argv[1]).read_bytes()
@@ -392,8 +482,11 @@ def main() -> int:
         result["design_sha256"] = hashlib.sha256(raw).hexdigest()
     except (OSError, json.JSONDecodeError, ValueError, TypeError) as error:
         result = {"valid": False, "error": f"{type(error).__name__}: {error}"}
-    print(json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-                     allow_nan=False))
+    print(
+        json.dumps(
+            result, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+    )
     return 0 if result.get("valid") else 1
 
 
