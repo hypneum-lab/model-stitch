@@ -7,9 +7,16 @@ A Hypneum Lab repository.
 
 ## Status
 
-Exploratory. Nothing is frozen or tagged, and nothing here is an
-empirical claim: one model pair, one host, and query seeds that share
-their source states.
+The studies are exploratory. Each study documents its own controls
+and evidence. Reusing the same source states across presentations
+limits the conclusions that can be drawn from repeated queries.
+
+### Granite D1 · 28 December 2026
+
+The [double holdout study](studies/granite_double/README.md) excluded
+both orientations of the colour pair and held out a template. Both
+single-state messages fell below the discrimination threshold. The
+experiment leaves the choice of message site open.
 
 ## Where to read
 

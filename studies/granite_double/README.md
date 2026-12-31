@@ -4,6 +4,27 @@ This experimental directory keeps the D1 study separate from the historical
 implementation in `experiments/latent_bridge_zo`. No model weights, trial
 archives or service configuration belong in this checkout.
 
+## What the comparison established
+
+Both orientations of the test colour pair were excluded from fitting
+in every stratum. The primary condition also held out the template
+while keeping the names familiar. A group passed only when all eight
+answers were correct across both orientations, mention orders and
+questions. The two presentations reuse the same groups.
+
+At the chosen layer and penalty, both single-state messages reached
+the floor of the decision rule. The observed direction cannot establish
+a better site or equivalence. The aligned two-slot control supplies the
+role mapping during fitting and evaluation. It tests assisted transfer.
+Where names are held out, the arbitrary canonical order adds ambiguity
+even when the template is familiar.
+
+The compact record is held in the private review under
+`verification/granite-double-20261228/results/`. Start with
+`cells-release.json` for the joint rule, `details.md` for the question,
+order and donor breakdown, and `cells-appendix.json` for the recount.
+The role breakdown and overlap between presentations are retrospective.
+
 ## Which version to reproduce
 
 - The private source snapshot for acquisition and the initial scorers is
