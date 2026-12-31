@@ -19,15 +19,14 @@ role mapping during fitting and evaluation. It tests assisted transfer.
 Where names are held out, the arbitrary canonical order adds ambiguity
 even when the template is familiar.
 
-The compact record is held in the private review under
-`verification/granite-double-20261228/results/`. Start with
-`cells-release.json` for the joint rule, `details.md` for the question,
-order and donor breakdown, and `cells-appendix.json` for the recount.
+This repository includes the analysis code and synthetic checks. The
+raw rows, host manifests and compact results remain in the private
+review. The public files alone cannot reproduce the observed scores.
 The role breakdown and overlap between presentations are retrospective.
 
 ## Which version to reproduce
 
-- The private source snapshot for acquisition and the initial scorers is
+- The source snapshot for acquisition and the initial scorers is
   `74c86b362aa7d20306c163744dddba500c8856b0`. Use the original files from
   that revision when checking the acquisition manifest. The subsequent
   formatting pass changes source file digests. It also adds a separate
@@ -38,7 +37,7 @@ The role breakdown and overlap between presentations are retrospective.
   `944c8d797620f75618141c9265a4f833d03dbede`. It did not use the branch
   tip's implementation. GPU acquisition used the existing offline launcher,
   file manifest and lock. Do not rerun it to inspect the results.
-- The French review directory `verification/granite-double-20261228`
+- The private review directory for D1
   holds the protocol, compact results, provenance and host-specific wrappers.
   It records the operational decisions and scope. No dependencies were added
   to the package or its lockfile.

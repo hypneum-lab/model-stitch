@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="name">
+  <title id="name">Model-stitch · Hypneum Lab</title>
+  <rect width="128" height="128" rx="30" fill="#32214d"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M43 24H30Q21 24 21 33V95Q21 104 30 104H43M85 24H98Q107 24 107 33V95Q107 104 98 104H85" stroke="#f7fbff" stroke-width="10"/>
+    <path d="M45 42 83 26M45 72 83 56M45 102 83 86" stroke="#d9a1ff" stroke-width="11"/>
+  </g>
+</svg>

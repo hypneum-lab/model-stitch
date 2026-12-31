@@ -1,15 +1,23 @@
 # model-stitch
 
-Maps between the hidden states of two frozen language models, and
-whether the receiver uses the message it is given.
+Swap the colours of two objects in the sender's message. Ask the
+receiver the same two questions again. Did it swap both answers?
 
-A Hypneum Lab repository.
+Model-stitch maps hidden states between two frozen language models.
+The two questions let us check whether a colour follows its object
+when the sender names the other object first.
+
+![Two-object task · Read the values / Bind the roles. Does the answer follow the right object when the order changes?](docs/assets/hypneum-overview.svg)
+
+[Which target goes with each question?](docs/hypneum-agent-handoff-2026-12-27.md)
 
 ## Status
 
-The studies are exploratory. Each study documents its own controls
-and evidence. Reusing the same source states across presentations
-limits the conclusions that can be drawn from repeated queries.
+The [exploratory results](docs/prereg/latent-bridge-zo/results-2026-12-20.md)
+cover a Qwen pair and a Granite pair. Sections 2s and 2t introduce
+Granite. Query seeds can share sender states and fitted maps, so repeated
+scores need to be interpreted within each protocol. This pilot has no
+confirmatory freeze.
 
 ### Granite D1 · 28 December 2026
 
@@ -18,6 +26,23 @@ both orientations of the colour pair and held out a template. Both
 single-state messages fell below the discrimination threshold. The
 experiment leaves the choice of message site open.
 
+## Reading the two-object task
+
+Start with the intact message, then try silence and the swapped donor.
+Score all three against the original answers. To check whether the
+receiver followed the swap, score it again against the donor's answers.
+Keep the two answers for each scene together. Two good averages can
+come from different scenes.
+
+In section 2t, the aligned two-slot control supplies the correspondence.
+The positional control tests sensitivity to mention order. The report
+limits interpretation of the held-out noun pairs to the forward order.
+Block, penalty and fit size also vary together.
+
+See the [Granite composition cells](docs/superpowers/research/2026-12-20-latent-bridge-zo/cells-compose-granite.json)
+and their [derivation](docs/superpowers/research/2026-12-20-latent-bridge-zo/make_cells22.py)
+for the per-query counts and the fields copied from the original summary.
+
 ## Where to read
 
 - [`framing-2026-12-18.md`](docs/prereg/latent-bridge-zo/framing-2026-12-18.md):
@@ -25,9 +50,11 @@ experiment leaves the choice of message site open.
 - [`results-2026-12-20.md`](docs/prereg/latent-bridge-zo/results-2026-12-20.md):
   exploratory read-outs. Each number is a cell of a `cells*.json` file
   in `docs/superpowers/research/2026-12-20-latent-bridge-zo/`.
-
 - [Fixed-question donor check](docs/prereg/latent-bridge-zo/donor-audit-2026-12-26.md)
   compares source following with intact accuracy and reports missing choices.
+
+The [research handoff](docs/hypneum-agent-handoff-2026-12-27.md)
+maps the two Granite tasks to their respective derivations.
 
 ## Layout
 
